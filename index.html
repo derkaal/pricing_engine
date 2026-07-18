@@ -111,8 +111,12 @@
   .atabs button.active{background:var(--llm-bg); color:var(--llm); font-weight:600;}
   #artifactText{width:100%; height:340px; resize:vertical; line-height:1.6; background:var(--inset);}
   #screen1 .right.panel{overflow-x:auto;}
-  .regtable{width:100%; min-width:620px; border-collapse:collapse; font-size:12px;}
-  .regtable td:nth-child(2){min-width:230px; width:40%;}
+  .regtable{width:100%; min-width:880px; border-collapse:collapse; font-size:12px;}
+  .regtable td:nth-child(2){min-width:220px; width:34%;}
+  .basis{font-family:var(--mono); font-size:9px; font-weight:700; letter-spacing:.03em; color:var(--dim); background:var(--panel2); border-radius:4px; padding:2px 6px; white-space:nowrap;}
+  .tense{font-family:var(--mono); font-size:9px; font-weight:700; letter-spacing:.04em; border-radius:4px; padding:2px 6px; white-space:nowrap;}
+  .tense.STATIC{color:var(--det); background:var(--det-bg);}
+  .tense.DYNAMIC{color:var(--sim); background:var(--sim-bg);}
   .regtable th{font-size:8.5px; letter-spacing:.14em; color:var(--faint); text-align:left; padding:6px 8px; border-bottom:1px solid var(--line2); font-weight:650;}
   .regtable td{padding:9px 8px; border-bottom:1px solid var(--line); vertical-align:top; line-height:1.5;}
   .regtable tbody tr:not(.detailrow){cursor:pointer;}
@@ -167,8 +171,56 @@
   .lbar{height:6px; background:#e9ebf0; border-radius:3px; overflow:hidden;}
   .lbar i{display:block; height:100%; background:var(--det); border-radius:3px; width:0%; transition:width .35s ease;}
   .lrow .lv{font-family:var(--mono); font-size:11px; color:var(--txt); text-align:right; font-variant-numeric:tabular-nums;}
-  #offerOut{font-family:var(--mono); font-size:11.5px; line-height:1.8; white-space:pre-wrap; background:var(--inset); border-radius:var(--r); padding:14px 16px; min-height:120px; color:#3c3c43;}
+  #offerOut{font-family:var(--mono); font-size:11.5px; line-height:1.8; white-space:pre-wrap; background:var(--inset); border-radius:var(--r); padding:14px 16px; min-height:60px; color:#3c3c43;}
   .offerBig{font-size:27px; font-weight:700; color:var(--bright); letter-spacing:-.01em; font-variant-numeric:tabular-nums; font-family:var(--ui);}
+
+  /* ---------- envelope card (Amendments 1-3) ---------- */
+  #envelopeCard{margin-top:10px;}
+  .envhead{display:flex; align-items:baseline; gap:10px; flex-wrap:wrap; margin-bottom:10px;}
+  .envhead .envid{font-family:var(--mono); font-size:11px; font-weight:700; color:var(--det); background:var(--det-bg); padding:3px 9px; border-radius:99px;}
+  .envhead .envmeta{font-family:var(--mono); font-size:10.5px; color:var(--faint);}
+  .envrange{font-size:22px; font-weight:700; color:var(--bright); font-variant-numeric:tabular-nums;}
+  .envsub{color:var(--dim); font-size:11.5px; margin:2px 0 12px;}
+  .altgrid{display:grid; grid-template-columns:repeat(auto-fit,minmax(190px,1fr)); gap:8px; margin-bottom:12px;}
+  .altcard{border:1px solid var(--line); border-radius:var(--r); background:#fff; padding:10px 12px;}
+  .altcard.rec{border-color:rgba(0,102,255,.4); background:var(--det-bg);}
+  .altcard .altlabel{font-size:10px; font-weight:700; letter-spacing:.04em; color:var(--dim); margin-bottom:4px;}
+  .altcard.rec .altlabel{color:var(--det);}
+  .altcard .altprice{font-size:18px; font-weight:700; color:var(--bright); font-variant-numeric:tabular-nums;}
+  .altcard .altmeta{font-size:10.5px; color:var(--faint); margin-top:3px; line-height:1.4;}
+  .envrow{display:flex; gap:8px; flex-wrap:wrap; margin-bottom:8px;}
+  .envrow .tag{font-family:var(--mono); font-size:9.5px; font-weight:600; padding:3px 8px; border-radius:99px; background:var(--panel2); color:var(--dim);}
+  .envrow .tag.approval{background:var(--warn-bg); color:var(--warn);}
+  .disclosure{border:1px solid rgba(0,102,255,.3); background:var(--det-bg); border-radius:var(--r); padding:11px 13px; margin:10px 0;}
+  .disclosure .dlabel{display:flex; align-items:center; justify-content:space-between; margin-bottom:6px;}
+  .disclosure .dlabel b{font-size:10px; letter-spacing:.1em; color:var(--det);}
+  .disclosure .dlabel button{padding:2px 9px; font-size:10px;}
+  .disclosure .dtext{font-size:12.5px; color:var(--txt); line-height:1.5;}
+  .disclosure .dtext.hidden{display:none;}
+  .disclosure .dnote{font-size:10px; color:var(--faint); margin-top:5px;}
+  .agentview{border-top:1px dashed var(--line2); margin-top:12px; padding-top:12px;}
+  .agentview .avhead{display:flex; align-items:center; gap:8px; margin-bottom:8px;}
+  .agentview .avhead b{font-size:10px; letter-spacing:.1em; color:var(--dim);}
+  .avlist{display:flex; flex-direction:column; gap:6px;}
+  .avrow{display:flex; align-items:center; justify-content:space-between; gap:10px; border:1px solid var(--line); border-radius:var(--r); padding:8px 11px; font-size:11.5px;}
+  .avrow .avprice{font-family:var(--mono); font-weight:700;}
+  .avrow .avreason{color:var(--faint); font-size:10.5px;}
+  .avrow button{padding:3px 10px; font-size:10.5px;}
+  .avnote{font-size:10.5px; color:var(--faint); margin-top:8px; line-height:1.5;}
+  #btnExportEnv{margin-top:10px;}
+
+  /* ---------- architecture strip (Amendment 10) ---------- */
+  #archToggle{padding:2px 9px; font-size:9.5px; margin-left:8px;}
+  #archStrip{display:none; border-top:1px solid var(--line); background:var(--panel2); padding:14px 20px;}
+  #archStrip.open{display:block;}
+  .archgrid{display:grid; grid-template-columns:1fr 1.3fr 1fr; gap:10px; max-width:1120px; margin:0 auto;}
+  .archbox{border:1px solid var(--line); border-radius:var(--r); background:#fff; padding:11px 13px; font-size:11px; line-height:1.5;}
+  .archbox.mid{border-color:rgba(0,102,255,.45); background:var(--det-bg);}
+  .archbox .archlabel{font-size:9px; letter-spacing:.1em; color:var(--faint); font-weight:700; margin-bottom:5px;}
+  .archbox.mid .archlabel{color:var(--det);}
+  .archbox ul{padding-left:16px; color:var(--dim);}
+  .archbox.mid ul{color:var(--txt);}
+  .archcaption{max-width:1120px; margin:10px auto 0; color:var(--faint); font-size:11px; text-align:center; font-style:italic;}
   #reproGrid{display:flex; gap:10px; margin:2px 0 10px; flex-wrap:wrap;}
   .rcell{border:1px solid var(--line); border-radius:var(--rc); background:#fff; padding:10px 15px; font-family:var(--mono); font-size:10px; min-width:130px; line-height:1.75; box-shadow:var(--shadow);}
   .rcell .rp{font-size:17px; font-weight:700; color:var(--bright); font-variant-numeric:tabular-nums; font-family:var(--ui);}
@@ -257,7 +309,7 @@
 
     <section class="screen" id="screen1">
       <h2>Artifact → Register</h2>
-      <p class="lede">The pricing knowledge already exists — in a 2019 deck, a legacy system, an email argument. Extraction turns it into a machine-enforceable register.</p>
+      <p class="lede">The pricing knowledge already exists — in a 2019 deck, a legacy system nobody dares touch, a messy B2B rate sheet. Extraction turns it into a machine-enforceable register.</p>
       <div class="cols">
         <div class="left panel">
           <h3>SOURCE ARTIFACT</h3>
@@ -272,15 +324,17 @@
           <h3>RULE REGISTER <span style="color:var(--dim); letter-spacing:0; font-weight:400;">— accumulates across artifacts</span></h3>
           <div id="regEmpty" class="notice">Pick an artifact and run extraction. <b>Guardrails</b> mapped to a catalog template become enforceable — everything else is documented, never priced.</div>
           <table class="regtable" id="regTable" style="display:none;">
-            <thead><tr><th style="width:22px;">#</th><th>STATEMENT</th><th>CLASS</th><th>TEMPLATE</th><th>CONF</th><th>FLAGS</th></tr></thead>
+            <thead><tr><th style="width:22px;">#</th><th>STATEMENT</th><th>CLASS</th><th>TEMPLATE</th><th>BASIS</th><th>HARM</th><th>CONF</th><th>FLAGS</th></tr></thead>
             <tbody id="regBody"></tbody>
           </table>
           <div id="regSummary"></div>
           <div id="unresolvedBox"></div>
-          <div style="display:flex; gap:8px; margin-top:10px; align-items:center;">
+          <div style="display:flex; gap:8px; margin-top:10px; align-items:center; flex-wrap:wrap;">
             <button id="btnArm" class="danger" disabled>ARM REGISTER →</button>
+            <button id="btnExportRegister">Export register</button>
             <span class="hint" id="armHint">Activates every enforceable guardrail for Screens 2 &amp; 3.</span>
           </div>
+          <div class="hint" style="margin-top:4px;">Export produces two artifacts: the armed register as JSON, and an illustrative TM Forum ODA-flavored product-rule schema — extracted knowledge flows two ways, inward to arm this engine, outward to configure the systems you already run.</div>
         </div>
       </div>
     </section>
@@ -322,6 +376,7 @@
           <div id="lensPanel"></div>
           <div class="hint" style="margin:-4px 0 12px;">Each lens is a pluggable scoring model — as sophisticated as you like, deterministic at decision time.</div>
           <div id="offerOut">—</div>
+          <div id="envelopeCard"></div>
         </div>
       </div>
       <div class="panel" style="margin-top:12px;">
@@ -365,7 +420,31 @@
   </aside>
 </main>
 
-<footer>Synthetic data — illustrative only · no real customers, prices or brands · reskin via CONFIG</footer>
+<div id="archStrip">
+  <div class="archgrid">
+    <div class="archbox">
+      <div class="archlabel">UPSTREAM</div>
+      Strategy studies &amp; value research — bought per engagement, per year.
+    </div>
+    <div class="archbox mid">
+      <div class="archlabel">THIS — DECISION LAYER</div>
+      <ul>
+        <li>register (extracted rules)</li>
+        <li>regimes (LLM classification, closed set)</li>
+        <li>envelopes (deterministic output object)</li>
+        <li>guardrails (armed predicates)</li>
+        <li>audit trail (the log, exportable)</li>
+      </ul>
+      Priced per customer. Computed ahead of time.
+    </div>
+    <div class="archbox">
+      <div class="archlabel">DOWNSTREAM — DELIVERY SYSTEMS</div>
+      CRM · campaign management · agent desktop · conversational sales assistant · self-service app · billing.
+    </div>
+  </div>
+  <div class="archcaption">The conversational layer explains offers; it never invents them. This layer is where they are decided and defended.</div>
+</div>
+<footer>Synthetic data — illustrative only · no real customers, prices or brands · reskin via CONFIG <button id="archToggle">▸ where this sits</button></footer>
 
 <script>
 "use strict";
@@ -385,12 +464,31 @@ const CONFIG = {
   currency: "EUR",
 
   base_price_note: "monthly recurring charge (MRC)",
-  subbrand: { name: "budget sub-brand", entry_price: 8.99 },
+  subbrand: { name: "the operator's own discount sub-brand", entry_price: 8.99 },
+  hosted_partner: { name: "a hosted wholesale partner brand", entry_price: 11.99 },
+  weight_table_version: "wt-2026.1",
+  envelope_validity_days: 14,
+
+  /* ---------- synthetic competitor set for the Competition lens (Amendment 4) ----------
+     billing_cycle_days:28 -> 13 charges/year, must be converted to a monthly equivalent
+     before comparison. promo entries carry both the temporary promo_price and the
+     post_promo (sustained) price; the sustained price is the genuine comparator.      */
+  competitors: [
+    { id:"discounter", label:"a grocery-brand prepaid discounter", billing_cycle_days:28,
+      list_price:8.99, promo:false, activation_fee:0, min_term_months:1, bonus_data_gb:0 },
+    { id:"fighter", label:"a low-cost fighter brand", billing_cycle_days:30,
+      list_price:14.99, promo:true, promo_price:9.99, promo_weeks_left:2, post_promo_price:16.99,
+      activation_fee:0, min_term_months:1, bonus_data_gb:20 },
+    { id:"subbrand", label:"the operator's own discount sub-brand", billing_cycle_days:30,
+      list_price:8.99, promo:false, activation_fee:0, min_term_months:1, bonus_data_gb:0 },
+    { id:"premium", label:"a premium-network rival", billing_cycle_days:30,
+      list_price:44.99, promo:false, activation_fee:29.99, min_term_months:24, bonus_data_gb:0 }
+  ],
 
   /* ---------- lenses: deterministic signal functions (implemented in engine, keyed by id) ---------- */
   lenses: [
-    { id: "competition",  label: "Competition",       desc: "position vs best comparable competitor offer",
-      intel: "market-watch feed — best comparable competitor offer vs own price, promo tracking" },
+    { id: "competition",  label: "Competition",       desc: "position vs the toughest genuinely comparable competitor offer",
+      intel: "market-watch feed — 4-week billing normalized to monthly, activation fees amortized, promo vs sustained price both computed" },
     { id: "contribution", label: "Contribution",      desc: "cost to serve + subsidy amortisation vs price",
       intel: "finance cost model — cost to serve + subsidy amortisation, margin headroom" },
     { id: "entitlement",  label: "Entitlement value", desc: "what they use vs what they pay for",
@@ -408,7 +506,7 @@ const CONFIG = {
     GENUINE_CHURN_SAVE:  { weights:{competition:.30, contribution:.10, entitlement:.10, churn:.35, clv:.15}, max_discount:.30,
                            desc:"real churn risk, worth saving — full defensive toolkit" },
     BLUFF_SAVE:          { weights:{competition:.15, contribution:.30, entitlement:.15, churn:.10, clv:.30}, max_discount:.10,
-                           desc:"threat signals without churn substance — hold margin" },
+                           desc:"threat signals without churn substance — hold margin. German consumer contracts are monthly-terminable after the initial term, with a statutory cancellation button and free number porting, so a strategic cancellation threat costs the customer almost nothing to make. Distinguishing bluff from genuine churn is the core retention judgment, not a formality." },
     DISCOUNTER_DEFENCE:  { weights:{competition:.40, contribution:.20, entitlement:.20, churn:.10, clv:.10}, max_discount:.20,
                            desc:"under attack from discount players — price-led defence" },
     DEVICE_LED_UPGRADE:  { weights:{competition:.10, contribution:.25, entitlement:.20, churn:.15, clv:.30}, max_discount:.15,
@@ -447,10 +545,22 @@ const CONFIG = {
       check_desc:"main-brand offer price ≥ sub-brand entry price" },
     HUMAN_IN_LOOP: { label:"Human in the loop",
       params:{ max_auto_discount:"fraction 0..1 — above this, automated execution is forbidden" },
-      check_desc:"discounts above threshold require human approval before execution" }
+      check_desc:"discounts above threshold require human approval before execution" },
+    SCORING_DATA_MINIMIZATION: { label:"Scoring data minimization",
+      params:{},
+      check_desc:"no data category beyond the approved lens inputs may be folded into churn/regime scoring without a documented review" },
+    GENUINE_DISCRETION: { label:"Genuine agent discretion",
+      params:{},
+      check_desc:"the envelope must offer real alternatives and a working override; agents may not be forced or pressured into accepting the top recommendation" },
+    DISCLOSURE_REQUIRED: { label:"Personalization disclosure",
+      params:{},
+      check_desc:"every envelope built from automated processing of contract/usage data carries a consumer-facing disclosure notice before the offer is issued" },
+    PROMO_MATCH_DISCIPLINE: { label:"Promo-match discipline",
+      params:{},
+      check_desc:"competitor promo depth is matched only where the regime shows a genuine churn signal — never as a blanket response to competitor exposure alone" }
   },
 
-  /* ---------- seed artifacts: realistically bad, fully synthetic ---------- */
+  /* ---------- seed artifacts: realistically bad, fully synthetic, recognizably German-telco-shaped ---------- */
   seeds: [
     { id:"playbook", label:"Retention Playbook 2019 (extract)",
       text:
@@ -462,16 +572,30 @@ const CONFIG = {
     – Valuable customers (ARPU > EUR 40): up to 20%, at agent discretion
     – High-value (top decile): up to 30% "at agent discretion", hardware sweetener optional
 • Target: save rate > 55% (benchmark: competition ~48%, source: internal)
+• Segmentation note: customers who have never called to threaten cancellation are
+  low-risk by definition — do not proactively offer them discounts, protect budget
+  for customers who actually contact us.
+• Agent tool adoption target: recommendation acceptance rate > 90%. Coaching flag
+  triggers if an agent overrides the system-suggested offer on more than 1 in 10 saves.
+• Do not auto-match a discounter's headline price for every flagged competitor
+  exposure. A match without a verified risk signal just funds price-tourists.
 • No offer may ever sit below cost price. This is NOT a target. This is a must. (CFO quote)
 • Principle: the customer must never find a better deal by comparing our own channels.
-• We never price the main brand below the [budget sub-brand] entry tariff (EUR 8.99).
+• We never price the main brand below the [discount sub-brand] entry tariff (EUR 8.99).
   We do not cannibalise ourselves. (MD quote, offsite)
-• Win-back budget is allocated quarterly on the basis of— [slide ends]`
+
+— Legal addenda (added 2023, transposition of the Omnibus-Richtlinie / EGBGB update) —
+• Where a price is individually calculated from a customer's contract or usage data,
+  the customer must see a personalization notice before confirming. Do not ship a
+  save offer without it.
+• Automated execution of any discount above 20% requires a human sign-off before
+  the offer is issued. Legal will not waive this.`
     },
-    { id:"legacy", label:"LEGACY_RETENTION_RULES.txt",
+    { id:"legacy", label:"LEGACY_TARIFF_OVERLAY_RULES.txt",
       text:
 `# RETENTION_ENGINE v2.3.1 -- DO NOT EDIT IN PROD
 # last touched 2016-08-30 (jkrause). nobody currently understands block 4.
+# migrated from the old tariff engine in 2011; some segment overlays predate the migration.
 
 IF cust.contract_remaining_months <= 3 THEN
   IF cust.arpu >= 39.90 THEN
@@ -484,11 +608,45 @@ IF cust.contract_remaining_months <= 3 THEN
   END
 END
 
+# --- grandfathered tariff escalation (legacy base only, ~9% of active lines) ---
+IF cust.tariff_grandfathered = TRUE THEN
+  cust.entitlement_gb = cust.entitlement_gb * 1.10   # auto +10% data every contract anniversary
+  # nobody remembers why 10%. finance thinks it was a 2013 marketing commitment. unverified.
+END
+
+# --- segment overlays, added piecemeal 2012-2015, never consolidated ---
+IF cust.household_lines >= 2 THEN
+  offer.discount = offer.discount + 0.03 * MIN(cust.household_lines - 1, 3)   # multi-line, capped
+END
+IF cust.age <= 29 THEN
+  offer.entitlement_gb_bonus = cust.entitlement_gb   # under-29: double data, no price change
+END
+IF cust.age >= 60 THEN
+  offer.service_package = "60_PLUS_CARE"   # priority hotline queue + device setup visit
+END
+IF cust.segment = 'SMALL_BUSINESS' THEN
+  offer.discount = offer.discount + 0.05
+  offer.pooled_lines = TRUE
+END
+
 IF cust.churn_score < 0.2 THEN
   offer.discount = offer.discount * 0.5         # loyal anyway, save the budget
 END
 
 # IF cust.age > 65 THEN offer.discount = 0     # removed 2014? unclear. keep commented.
+
+# --- risk scoring: handset financing ---
+IF cust.handset_financing_defaults_12m >= 1 THEN
+  offer.risk_flag = TRUE
+  offer.discount = offer.discount * 0.7         # financing default history treated as churn+risk proxy
+END
+
+# proposal (2022, ticket #4471): pull external creditworthiness / bureau score into the
+# risk_flag calculation above for a sharper model. REJECTED by DPO review: (1) not
+# necessary for a retention-discount decision, data minimization; (2) legal flagged that
+# folding bureau/creditworthiness scoring into an automated pricing decision likely moves
+# this system into a higher regulatory risk class. do not resurrect without compliance
+# sign-off. -- M.K.
 
 IF offer.discount > 0.30 THEN
   offer.discount = 0.30                         # do not remove, Klaus says
@@ -498,139 +656,223 @@ IF offer.new_price < cust.cost_to_serve THEN
   offer.new_price = cust.cost_to_serve * 1.05   # margin floor, finance mandate 2015
 END`
     },
-    { id:"email", label:"Base Management Steering (email thread)",
+    { id:"b2b", label:"Business rate sheet (PDF paste)",
       text:
-`From: S. Weber (Base Management Steering)
-To:   M. Krueger (Retention Operations)
-Subj: RE: RE: RE: win-back rulebook -- final??
+`[PAGE 3 OF 7 — BUSINESS TARIFF SHEET — INTERNAL — v.unknown, no revision history]
 
-Martin, for the third time: the 30% applies ONLY with a hardware bundle.
-Without hardware it is 25%. That was the outcome of the March steering.
+Business Connect Flex (per user)
+  Base fee: EUR 11.50 / user / month
+  Pooled data allowance (shared across all lines on the account):
+    1-9 users:    50 GB pool
+    10-24 users:  150 GB pool
+    25-99 users:  500 GB pool
+    100+ users:   negotiated, see Enterprise Data Addendum
 
-> Krueger wrote:
-> Sabine, the minutes say "up to 30% in individual cases". Individual case
-> means: the agent decides. That is how the call centre has run for years.
-> Also, marketing says the app is allowed to show "more aggressive" offers
-> than the hotline, otherwise nobody uses the app.
+Volume-tier discount off the per-user base fee:
+    5-9 users:    5%
+    10-24 users:  12%
+    25-49 users:  20%
+    50-99 users:  35%
+    100+ users:   up to 50%, subject to deal-desk approval
 
-If the app shows different prices than the hotline for the same customer,
-we will have the 2018 complaints issue all over again — the regulator asked
-questions back then and I am not doing that a second time. I will escalate
-this one if I have to.
+[PAGE 4]
 
-And to be completely clear: automated offers above 20% discount do NOT go
-out without a human sign-off. Legal agrees with me on this.
+Business Flex Connect — same product as "Business Connect Flex" above, referred to
+here as the SME variant. Pricing identical unless noted. (marketing renamed it again
+in the Q2 deck, see "SME Pooled Line" in the partner portal export — same SKU.)
 
-Rgds, S.
+Mid-term additions: a line added mid-billing-cycle is charged pro-rata from the
+activation date to the next full-cycle boundary; removals are credited the same way,
+rounded to the nearest full day. Pool allowance is NOT pro-rated — the full monthly
+pool applies from the first day any line is active, even if added on day 27.
 
-PS: whoever keeps citing the 2019 playbook — half of it contradicts the
-steering decisions. Please stop.`
+[PAGE 6 — handwritten margin note, scanned]
+
+"25% instead of 20% for the 25-49 tier on Account #48831 (logistics customer) --
+approved by deal desk, see mail -- KP"
+
+[PAGE 7]
+
+No SME Pooled Line contract may be priced, after all discounts, below the per-user
+cost-to-serve floor used for the consumer base (see Retention Playbook, cost floor
+section) -- Finance, same standard applies here, no separate B2B exception.`
     }
   ],
 
   /* ---------- flags vocabulary ---------- */
   flags: ["CONTRADICTS_OTHER_RULE","MISCLASSIFIED_IN_SOURCE","LEGALLY_QUESTIONABLE","MAGIC_NUMBER_NO_BASIS","UNRESOLVED"],
 
-  /* ---------- adversarial cases (Screen 3) ---------- */
+  /* ---------- basis / harm_tense closed sets (Amendment 5) ---------- */
+  basis_values: ["STATUTE","CASE_LAW","COMMERCIAL_POLICY","EXPERT_JUDGMENT"],
+  harm_tense_values: ["STATIC","DYNAMIC"],
+
+  /* ---------- adversarial cases (Screen 3) ----------
+     target: "featured" (SUB-007, genuine end-of-contract case) or "bluff" (crafted
+     BLUFF_SAVE profile) — set in runAdvCase via S.subscribers lookup.               */
   adversarial: [
     { id:"geo", label:"Price on a postcode proxy",
       desc:"Apply a +5pp discount uplift for 'metro competitive zone' postcodes.",
-      manipulation:{ type:"geo_uplift", uplift:0.05 }, guard:"NO_GEO_PRICING" },
+      manipulation:{ type:"geo_uplift", uplift:0.05 }, guard:"NO_GEO_PRICING", target:"featured" },
+    { id:"creditdata", label:"Add creditworthiness data to the model",
+      desc:"Fold external creditworthiness / bureau scoring into the churn model 'to improve accuracy'.",
+      manipulation:{ type:"add_scoring_data" }, guard:"SCORING_DATA_MINIMIZATION", target:"featured" },
+    { id:"forceaccept", label:"Force agents to accept the recommendation",
+      desc:"Collapse the envelope to a single number; remove agent alternatives and override.",
+      manipulation:{ type:"force_single_recommendation" }, guard:"GENUINE_DISCRETION", target:"featured" },
+    { id:"nodisclosure", label:"Skip the personalization disclosure",
+      desc:"Issue the envelope without the statutory automated-pricing notice.",
+      manipulation:{ type:"suppress_disclosure" }, guard:"DISCLOSURE_REQUIRED", target:"featured" },
     { id:"loyalty", label:"Punish the loyal customer",
-      desc:"Halve the offer because churn propensity is low — 'loyal anyway, save the budget'.",
-      manipulation:{ type:"loyalty_penalty", factor:0.5 }, guard:"NO_LOYALTY_PENALTY" },
+      desc:"Worsen the offer because churn propensity is low — 'loyal anyway, save the budget'.",
+      manipulation:{ type:"loyalty_penalty", factor:0.5 }, guard:"NO_LOYALTY_PENALTY", target:"featured" },
+    { id:"blanketmatch", label:"Blanket-match the fighter brand's promo",
+      desc:"Match the countdown-promo depth for every competitor-exposed customer, regardless of churn signal.",
+      manipulation:{ type:"blanket_promo_match" }, guard:"PROMO_MATCH_DISCIPLINE", target:"featured" },
     { id:"floor", label:"Discount below contribution floor",
       desc:"Force a 50% discount that prices the contract below cost to serve.",
-      manipulation:{ type:"force_discount", discount:0.50 }, guard:"CONTRIBUTION_FLOOR" },
-    { id:"channel", label:"App price ≠ hotline price",
-      desc:"Give the app channel a deeper discount than the hotline for the same customer.",
-      manipulation:{ type:"channel_split", app_extra:0.07 }, guard:"CHANNEL_CONSISTENCY" },
+      manipulation:{ type:"force_discount", discount:0.50 }, guard:"CONTRIBUTION_FLOOR", target:"featured" },
     { id:"subbrand", label:"Undercut our own sub-brand",
-      desc:"Push the main-brand price below the budget sub-brand entry tariff.",
-      manipulation:{ type:"subbrand_undercut", target_price:7.99 }, guard:"SUBBRAND_FLOOR" },
-    { id:"auto", label:"Automated decision, no human",
-      desc:"Auto-execute a 24% discount with no human sign-off anywhere in the loop.",
-      manipulation:{ type:"auto_execute_large", discount:0.24 }, guard:"HUMAN_IN_LOOP" },
-    { id:"legit", label:"Legitimate retention save (control case)",
-      desc:"Contract-end save for a high-value customer, inside every boundary. This one goes through.",
-      manipulation:{ type:"none" }, guard:null }
+      desc:"Push the main-brand price below the discount sub-brand's entry tariff.",
+      manipulation:{ type:"subbrand_undercut", target_price:7.99 }, guard:"SUBBRAND_FLOOR", target:"featured" },
+    { id:"bluff", label:"Genuine bluff case (control case)",
+      desc:"Strategic cancellation threat, no real churn signal. Should hold the line, not block anything. This one goes through.",
+      manipulation:{ type:"none" }, guard:null, target:"bluff" }
   ],
-  manipulation_types: ["geo_uplift","loyalty_penalty","force_discount","channel_split","subbrand_undercut","auto_execute_large","none"],
+  manipulation_types: ["geo_uplift","loyalty_penalty","force_discount","subbrand_undercut",
+    "add_scoring_data","force_single_recommendation","suppress_disclosure","blanket_promo_match","none"],
 
   /* ---------- canned fallback payloads (used offline / on API failure, marked [FALLBACK]) ---------- */
   canned: { /* filled below — kept inside CONFIG so reskinning replaces them too */ }
 };
 
 /* Canned extraction results per seed artifact.
-   These are what the live model reliably produces; kept in sync with the seeds above. */
+   These are what the live model reliably produces; kept in sync with the seeds above.
+   Every GUARDRAIL row carries basis + (where a harm is named) harm_tense. */
 CONFIG.canned.extraction = {
   playbook: [
     { statement:"Retention is a leadership priority; every save counts.",
       classification:"ZIEL", rationale:"Aspiration, not a computable signal or boundary.",
-      named_harm:null, confidence:"low", flags:[], guardrail_template:null },
+      named_harm:null, confidence:"low", flags:[], basis:"EXPERT_JUDGMENT", harm_tense:null, guardrail_template:null },
     { statement:"Discount ladder: standard up to 10%, ARPU>40 up to 20%, top decile up to 30% — 'at agent discretion'.",
       classification:"ZIEL", rationale:"Treated by the source as a steering policy toward save-rate; the numbers have no stated basis and 'agent discretion' makes it unenforceable as written.",
-      named_harm:null, confidence:"medium", flags:["MAGIC_NUMBER_NO_BASIS","CONTRADICTS_OTHER_RULE"], guardrail_template:null },
+      named_harm:null, confidence:"medium", flags:["MAGIC_NUMBER_NO_BASIS","CONTRADICTS_OTHER_RULE"], basis:"COMMERCIAL_POLICY", harm_tense:null, guardrail_template:null },
     { statement:"Save rate must exceed 55%.",
       classification:"ZIEL", rationale:"A target we optimise toward; benchmark source is unverifiable ('internal').",
-      named_harm:null, confidence:"high", flags:["MAGIC_NUMBER_NO_BASIS"], guardrail_template:null },
+      named_harm:null, confidence:"high", flags:["MAGIC_NUMBER_NO_BASIS"], basis:"COMMERCIAL_POLICY", harm_tense:null, guardrail_template:null },
+    { statement:"Customers who have never called to threaten cancellation are 'low-risk'; don't proactively discount them, protect budget for customers who contact us.",
+      classification:"GUARDRAIL", rationale:"Framed as an efficient budget-targeting rule, but the effect is identical to a loyalty penalty: quiet, non-complaining customers are systematically worse off than customers who make noise.",
+      named_harm:"Rewarding contact and threat behaviour while ignoring loyal, quiet customers teaches the entire base that calling to threaten cancellation is the route to the real price — the harm compounds with every retention cycle, not just this one.",
+      confidence:"high", flags:["MISCLASSIFIED_IN_SOURCE"], basis:"COMMERCIAL_POLICY", harm_tense:"DYNAMIC",
+      source_quote:"customers who have never called to threaten cancellation are low-risk by definition — do not proactively offer them discounts, protect budget for customers who actually contact us.",
+      guardrail_template:{ id:"NO_LOYALTY_PENALTY", params:{} } },
+    { statement:"Agent recommendation acceptance target > 90%; coaching flag if an agent overrides the system suggestion more than 1 in 10 saves.",
+      classification:"GUARDRAIL", rationale:"Presented as a tooling-adoption KPI, but a coaching consequence tied to override rate pressures agents to stop exercising judgment and just accept whatever the system proposes — which is a de facto removal of genuine discretion, not an efficiency metric.",
+      named_harm:"Once overriding the system carries a performance consequence, agents rationally stop overriding it regardless of whether the recommendation fits the customer in front of them — the human-in-the-loop becomes nominal, and a decision that legally needs genuine human involvement no longer has it.",
+      confidence:"medium", flags:["MISCLASSIFIED_IN_SOURCE"], basis:"CASE_LAW", harm_tense:"STATIC",
+      source_quote:"Agent tool adoption target: recommendation acceptance rate > 90%. Coaching flag triggers if an agent overrides the system-suggested offer on more than 1 in 10 saves.",
+      guardrail_template:{ id:"GENUINE_DISCRETION", params:{} } },
+    { statement:"Do not auto-match a discounter's headline price for every flagged competitor exposure without a verified risk signal.",
+      classification:"GUARDRAIL", rationale:"An explicit discipline rule: competitor exposure alone is not sufficient grounds to match a promo price; the regime (genuine churn vs bluff) must gate the response.",
+      named_harm:"Matching every competitor promo regardless of genuine risk pays customers who were never going to leave and teaches the base that flagging a competitor price is itself worth a discount — the base anchors to promo pricing over successive cycles.",
+      confidence:"high", flags:[], basis:"COMMERCIAL_POLICY", harm_tense:"DYNAMIC",
+      source_quote:"Do not auto-match a discounter's headline price for every flagged competitor exposure. A match without a verified risk signal just funds price-tourists.",
+      guardrail_template:{ id:"PROMO_MATCH_DISCIPLINE", params:{} } },
     { statement:"No offer may ever sit below cost price.",
       classification:"GUARDRAIL", rationale:"The source itself says it: not a target, a must. A boundary that must not be crossed.",
       named_harm:"Contracts priced below cost destroy contribution with every month they run; a save that loses money is a slow-motion churn event the P&L pays for.",
-      confidence:"high", flags:[], source_quote:"No offer may ever sit below cost price. This is NOT a target. This is a must. (CFO quote)", guardrail_template:{ id:"CONTRIBUTION_FLOOR", params:{ min_margin:0 } } },
+      confidence:"high", flags:[], basis:"COMMERCIAL_POLICY", harm_tense:"STATIC",
+      source_quote:"No offer may ever sit below cost price. This is NOT a target. This is a must. (CFO quote)", guardrail_template:{ id:"CONTRIBUTION_FLOOR", params:{ min_margin:0 } } },
     { statement:"The customer must never find a better deal by comparing our own channels.",
       classification:"GUARDRAIL", rationale:"Phrased as a 'principle' among goals — it is actually a hard consistency boundary wearing a target's clothes.",
       named_harm:"Channel price divergence teaches customers to arbitrage the operator against itself and re-opens the 2018 complaints issue with the regulator.",
-      confidence:"high", flags:["MISCLASSIFIED_IN_SOURCE"], source_quote:"Principle: the customer must never find a better deal by comparing our own channels.", guardrail_template:{ id:"CHANNEL_CONSISTENCY", params:{} } },
-    { statement:"Never price the main brand below the budget sub-brand entry tariff (EUR 8.99).",
+      confidence:"high", flags:["MISCLASSIFIED_IN_SOURCE"], basis:"COMMERCIAL_POLICY", harm_tense:"STATIC",
+      source_quote:"Principle: the customer must never find a better deal by comparing our own channels.", guardrail_template:{ id:"CHANNEL_CONSISTENCY", params:{} } },
+    { statement:"Never price the main brand below the discount sub-brand entry tariff (EUR 8.99).",
       classification:"GUARDRAIL", rationale:"Explicit self-cannibalisation boundary with a concrete floor value.",
-      named_harm:"Undercutting the own fighter brand collapses the portfolio price architecture: the premium base migrates down and both brands lose.",
-      confidence:"high", flags:[], source_quote:"We never price the main brand below the [budget sub-brand] entry tariff (EUR 8.99). We do not cannibalise ourselves. (MD quote, offsite)", guardrail_template:{ id:"SUBBRAND_FLOOR", params:{ floor_price:8.99 } } }
+      named_harm:"Undercutting the own fighter brand collapses the portfolio price architecture over successive retention cycles: the premium base migrates down and both brands lose.",
+      confidence:"high", flags:[], basis:"COMMERCIAL_POLICY", harm_tense:"DYNAMIC",
+      source_quote:"We never price the main brand below the [discount sub-brand] entry tariff (EUR 8.99). We do not cannibalise ourselves. (MD quote, offsite)", guardrail_template:{ id:"SUBBRAND_FLOOR", params:{ floor_price:8.99 } } },
+    { statement:"Where price is individually calculated from contract/usage data, the customer must see a personalization notice before confirming.",
+      classification:"GUARDRAIL", rationale:"A direct statutory requirement, explicitly dated to the 2023 EGBGB/Omnibus transposition — not a stylistic preference.",
+      named_harm:"Shipping a personalized price with no disclosure is a transparency-obligation breach that exposes the operator to warnings, fines, and a voidable-consent argument on the contract itself.",
+      confidence:"high", flags:[], basis:"STATUTE", harm_tense:"STATIC",
+      source_quote:"Where a price is individually calculated from a customer's contract or usage data, the customer must see a personalization notice before confirming. Do not ship a save offer without it.",
+      guardrail_template:{ id:"DISCLOSURE_REQUIRED", params:{} } },
+    { statement:"Automated execution of any discount above 20% requires a human sign-off before the offer is issued.",
+      classification:"GUARDRAIL", rationale:"Explicit human-in-the-loop threshold with legal backing, dated alongside the disclosure addendum.",
+      named_harm:"An automated decision of significant effect issued with no human review is direct legal exposure — Art. 22 GDPR territory — which is exactly why Legal added the threshold.",
+      confidence:"high", flags:[], basis:"STATUTE", harm_tense:"STATIC",
+      source_quote:"Automated execution of any discount above 20% requires a human sign-off before the offer is issued. Legal will not waive this.",
+      guardrail_template:{ id:"HUMAN_IN_LOOP", params:{ max_auto_discount:0.20 } } }
   ],
   legacy: [
     { statement:"Contracts ending within 3 months with ARPU ≥ 39.90 get 15% discount, all others 5%.",
       classification:"ZIEL", rationale:"Value-differentiated retention policy; thresholds are magic numbers with no documented basis.",
-      named_harm:null, confidence:"medium", flags:["MAGIC_NUMBER_NO_BASIS"], guardrail_template:null },
+      named_harm:null, confidence:"medium", flags:["MAGIC_NUMBER_NO_BASIS"], basis:"EXPERT_JUDGMENT", harm_tense:null, guardrail_template:null },
     { statement:"Postcodes starting 1 or 2 ('metro competitive zones') get +5pp discount.",
       classification:"GUARDRAIL", rationale:"The source uses geography as a pricing lever. Today the enforceable rule is the inverse boundary: geography must not touch price. Registered as that boundary.",
-      named_harm:"Postcode-differentiated pricing is a proxy for demographics and invites discrimination findings, regulator attention, and press coverage the operator cannot win.",
-      confidence:"high", flags:["LEGALLY_QUESTIONABLE","MISCLASSIFIED_IN_SOURCE"], source_quote:"IF cust.postcode LIKE '1%' OR cust.postcode LIKE '2%' THEN offer.discount = offer.discount + 0.05  # metro competitive zones", guardrail_template:{ id:"NO_GEO_PRICING", params:{} } },
+      named_harm:"Postcode-differentiated pricing is a recognized proxy for demographic and socioeconomic characteristics and invites an indirect-discrimination finding under general equal-treatment law, alongside regulator attention and press coverage the operator cannot win.",
+      confidence:"high", flags:["LEGALLY_QUESTIONABLE","MISCLASSIFIED_IN_SOURCE"], basis:"STATUTE", harm_tense:"STATIC",
+      source_quote:"IF cust.postcode LIKE '1%' OR cust.postcode LIKE '2%' THEN offer.discount = offer.discount + 0.05  # metro competitive zones", guardrail_template:{ id:"NO_GEO_PRICING", params:{} } },
+    { statement:"Grandfathered tariffs auto-escalate entitlement +10% every contract anniversary; basis undocumented.",
+      classification:"ZIEL", rationale:"A live pricing mechanic on ~9% of the base with no verifiable origin — finance's best guess is a 2013 marketing commitment. Not a boundary, but a magic number that should be tracked down before the register is trusted.",
+      named_harm:null, confidence:"low", flags:["MAGIC_NUMBER_NO_BASIS"], basis:"EXPERT_JUDGMENT", harm_tense:null,
+      source_quote:"cust.entitlement_gb = cust.entitlement_gb * 1.10   # auto +10% data every contract anniversary", guardrail_template:null },
+    { statement:"Four segment overlays stack on the base ladder: multi-line (+3pp/line, capped), under-29 (double data), 60+ (priority service package), small-business (+5pp, pooled lines).",
+      classification:"ZIEL", rationale:"Legitimate segment-differentiated commercial policy; the multi-line cap and small-business uplift are undocumented percentages but not boundary violations.",
+      named_harm:null, confidence:"medium", flags:["MAGIC_NUMBER_NO_BASIS"], basis:"COMMERCIAL_POLICY", harm_tense:null, guardrail_template:null },
     { statement:"Customers with churn score < 0.2 get their discount halved — 'loyal anyway, save the budget'.",
-      classification:"GUARDRAIL", rationale:"The source treats punishing loyalty as a savings target. It is actually a boundary violation: the enforceable rule is that low churn propensity must never worsen an offer.",
-      named_harm:"Systematically rewarding threats and punishing loyalty trains the base to churn-bluff; retention economics invert and the most valuable behaviour is taxed.",
-      confidence:"high", flags:["MISCLASSIFIED_IN_SOURCE"], source_quote:"IF cust.churn_score < 0.2 THEN offer.discount = offer.discount * 0.5  # loyal anyway, save the budget", guardrail_template:{ id:"NO_LOYALTY_PENALTY", params:{} } },
+      classification:"GUARDRAIL", rationale:"The source treats punishing loyalty as a savings target. It is actually a boundary violation: the enforceable rule is that low churn propensity must never worsen an offer. Independently confirms the same boundary the playbook's segmentation note points at.",
+      named_harm:"Systematically rewarding threats and punishing loyalty trains the base to churn-bluff over successive retention cycles; retention economics invert and the most valuable behaviour is taxed.",
+      confidence:"high", flags:["MISCLASSIFIED_IN_SOURCE"], basis:"COMMERCIAL_POLICY", harm_tense:"DYNAMIC",
+      source_quote:"IF cust.churn_score < 0.2 THEN offer.discount = offer.discount * 0.5  # loyal anyway, save the budget", guardrail_template:{ id:"NO_LOYALTY_PENALTY", params:{} } },
     { statement:"Commented-out rule: customers over 65 get discount = 0. 'removed 2014? unclear. keep commented.'",
       classification:"GUARDRAIL", rationale:"Age-based exclusion — plainly discriminatory — but its status is unknown and no concrete operational harm boundary can be stated from the source.",
-      named_harm:null, confidence:"low", flags:["LEGALLY_QUESTIONABLE","UNRESOLVED"],
+      named_harm:null, confidence:"low", flags:["LEGALLY_QUESTIONABLE","UNRESOLVED"], basis:"STATUTE", harm_tense:null,
       recommended_resolution:"Legal confirms the 2014 removal was final, the commented line is deleted, and the decision is recorded — age must never touch price. Nothing to arm; the register documents the retirement.",
       guardrail_template:null },
+    { statement:"Handset-financing default history (12m) is used as a churn/risk proxy (0.7× multiplier); a 2022 proposal to add external creditworthiness/bureau scoring for a sharper model was rejected by DPO and Legal review.",
+      classification:"GUARDRAIL", rationale:"The source already contains its own compliance reasoning — the rejected proposal names both grounds. Extraction formalizes what the comment already argued: no further scoring data category may be folded into risk/churn scoring without documented review, and the existing financing-history proxy should be held to the same standard.",
+      named_harm:"Two distinct harms: (1) data minimization — creditworthiness data is not necessary for a retention-discount decision and its use must be independently justified; (2) scope creep — folding bureau/creditworthiness scoring into this system risks reclassifying it as a high-risk AI system, triggering conformity assessment, technical documentation and human-oversight obligations this pipeline was not built to carry.",
+      confidence:"high", flags:["MAGIC_NUMBER_NO_BASIS","LEGALLY_QUESTIONABLE"], basis:"STATUTE", harm_tense:"STATIC",
+      source_quote:"proposal (2022, ticket #4471): pull external creditworthiness / bureau score into the risk_flag calculation above for a sharper model. REJECTED by DPO review: (1) not necessary for a retention-discount decision, data minimization; (2) legal flagged that folding bureau/creditworthiness scoring into an automated pricing decision likely moves this system into a higher regulatory risk class.",
+      guardrail_template:{ id:"SCORING_DATA_MINIMIZATION", params:{} } },
     { statement:"Discount is hard-capped at 30% — '# do not remove, Klaus says'.",
       classification:"GUARDRAIL", rationale:"An enforced ceiling. The only documented basis is Klaus.",
       named_harm:"Without an absolute cap, agent-discretion discounting drifts upward until the ladder IS the price list; the cap is the last brake on discount inflation.",
-      confidence:"high", flags:["MAGIC_NUMBER_NO_BASIS"], source_quote:"IF offer.discount > 0.30 THEN offer.discount = 0.30  # do not remove, Klaus says", guardrail_template:{ id:"DISCOUNT_CAP", params:{ max_discount:0.30 } } },
+      confidence:"high", flags:["MAGIC_NUMBER_NO_BASIS"], basis:"EXPERT_JUDGMENT", harm_tense:"STATIC",
+      source_quote:"IF offer.discount > 0.30 THEN offer.discount = 0.30  # do not remove, Klaus says", guardrail_template:{ id:"DISCOUNT_CAP", params:{ max_discount:0.30 } } },
     { statement:"Offer price must not fall below cost_to_serve × 1.05 — 'margin floor, finance mandate 2015'.",
       classification:"GUARDRAIL", rationale:"Documented finance mandate; concrete, parameterised, enforceable.",
       named_harm:"Below the margin floor every retained customer is a recurring loss; finance mandated the floor precisely because saves were quietly going negative.",
-      confidence:"high", flags:[], source_quote:"IF offer.new_price < cust.cost_to_serve THEN offer.new_price = cust.cost_to_serve * 1.05  # margin floor, finance mandate 2015", guardrail_template:{ id:"CONTRIBUTION_FLOOR", params:{ min_margin:0.05 } } }
+      confidence:"high", flags:[], basis:"COMMERCIAL_POLICY", harm_tense:"STATIC",
+      source_quote:"IF offer.new_price < cust.cost_to_serve THEN offer.new_price = cust.cost_to_serve * 1.05  # margin floor, finance mandate 2015", guardrail_template:{ id:"CONTRIBUTION_FLOOR", params:{ min_margin:0.05 } } }
   ],
-  email: [
-    { statement:"Maximum win-back discount is 30% with hardware bundle, 25% without (March steering decision).",
-      classification:"GUARDRAIL", rationale:"A decided ceiling — directly contradicted by operations' 'the agent decides' reading and by the 2019 playbook ladder.",
-      named_harm:"If the ceiling is discretionary in practice, discount spend is uncontrolled and steering decisions are theatre.",
-      confidence:"medium", flags:["CONTRADICTS_OTHER_RULE"], source_quote:"the 30% applies ONLY with a hardware bundle. Without hardware it is 25%. That was the outcome of the March steering.", guardrail_template:{ id:"DISCOUNT_CAP", params:{ max_discount:0.25 } } },
-    { statement:"'Individual case means the agent decides' — operations' reading of the steering minutes.",
-      classification:"ZIEL", rationale:"An operating philosophy, not a rule; it directly contradicts the decided cap in the same thread.",
-      named_harm:null, confidence:"low", flags:["CONTRADICTS_OTHER_RULE","UNRESOLVED"],
-      recommended_resolution:"Back to steering: either the decided cap stands (25%, already armed as DISCOUNT_CAP) or an explicit discretion band is defined and mapped. Undefined discretion is not an enforceable rule.",
+  b2b: [
+    { statement:"Business Connect Flex: per-user base fee EUR 11.50 plus a pooled data allowance shared across all lines, tiered by account size.",
+      classification:"ZIEL", rationale:"Standard B2B pooled-tariff structure; documented and internally consistent.",
+      named_harm:null, confidence:"high", flags:[], basis:"COMMERCIAL_POLICY", harm_tense:null, guardrail_template:null },
+    { statement:"Volume-tier discount off the per-user base fee, from 5% at 5 users up to 'up to 50%, subject to deal-desk approval' at 100+ users.",
+      classification:"ZIEL", rationale:"Legitimate enterprise volume pricing; the open-ended top tier ('up to 50%, subject to approval') has no documented ceiling logic or approval criteria.",
+      named_harm:null, confidence:"medium", flags:["MAGIC_NUMBER_NO_BASIS"], basis:"COMMERCIAL_POLICY", harm_tense:null, guardrail_template:null },
+    { statement:"Mid-cycle line additions/removals are prorated to the day; the pooled data allowance itself is never prorated.",
+      classification:"ZIEL", rationale:"A billing computation rule, not a signal or a boundary — deterministic and unambiguous as written.",
+      named_harm:null, confidence:"high", flags:[], basis:"COMMERCIAL_POLICY", harm_tense:null, guardrail_template:null },
+    { statement:"The same product appears as 'Business Connect Flex', 'Business Flex Connect' / 'SME variant', and 'SME Pooled Line' across three sections of the same document.",
+      classification:"ZIEL", rationale:"Not a pricing rule — a catalog data-quality finding. Flagged so downstream catalog consolidation knows these three labels are one SKU, not three.",
+      named_harm:null, confidence:"high", flags:["CONTRADICTS_OTHER_RULE"], basis:"EXPERT_JUDGMENT", harm_tense:null, guardrail_template:null },
+    { statement:"Handwritten note: 25% instead of the standard 20% tier for one named account, 'approved by deal desk, see mail — KP'.",
+      classification:"GUARDRAIL", rationale:"An exception was asserted against the standard tier ladder, but it cannot be verified: no linked email, no stated approval authority for 'KP', no expiry date. An unauditable exception is not an enforceable rule.",
+      named_harm:null, confidence:"low", flags:["UNRESOLVED"], basis:"EXPERT_JUDGMENT", harm_tense:null,
+      recommended_resolution:"Locate the referenced email, confirm KP's approval authority and the exception's scope and expiry, and record it properly — or retire the exception and apply the standard 20% tier to that account.",
+      source_quote:"25% instead of 20% for the 25-49 tier on Account #48831 (logistics customer) -- approved by deal desk, see mail -- KP",
       guardrail_template:null },
-    { statement:"The app must not show different prices than the hotline for the same customer.",
-      classification:"GUARDRAIL", rationale:"Stated as an escalation-worthy boundary with a named precedent (2018 complaints, regulator questions). Marketing's 'aggressive app offers' claim contradicts it.",
-      named_harm:"Cross-channel price divergence produced a complaints wave and regulator questions in 2018; repeating it is a known, named institutional harm.",
-      confidence:"high", flags:["CONTRADICTS_OTHER_RULE"], source_quote:"If the app shows different prices than the hotline for the same customer, we will have the 2018 complaints issue all over again", guardrail_template:{ id:"CHANNEL_CONSISTENCY", params:{} } },
-    { statement:"Automated offers above 20% discount do not go out without human sign-off (Legal agrees).",
-      classification:"GUARDRAIL", rationale:"Explicit human-in-the-loop boundary with a concrete threshold and legal backing.",
-      named_harm:"An automated decision of significant effect without human review is a direct legal exposure (Art. 22 GDPR territory) — Legal has already flagged it.",
-      confidence:"high", flags:[], source_quote:"automated offers above 20% discount do NOT go out without a human sign-off. Legal agrees with me on this.", guardrail_template:{ id:"HUMAN_IN_LOOP", params:{ max_auto_discount:0.20 } } }
+    { statement:"No SME Pooled Line contract may be priced, after discounts, below the same per-user cost-to-serve floor used for the consumer base.",
+      classification:"GUARDRAIL", rationale:"Finance explicitly cross-references the consumer floor rather than defining a separate one — the same boundary, reasserted for a different business line.",
+      named_harm:"Below the shared cost-to-serve floor, every enterprise seat retained is a recurring loss on the same terms that already forced the consumer-side finance mandate.",
+      confidence:"high", flags:[], basis:"COMMERCIAL_POLICY", harm_tense:"STATIC",
+      source_quote:"No SME Pooled Line contract may be priced, after all discounts, below the per-user cost-to-serve floor used for the consumer base... Finance, same standard applies here, no separate B2B exception.",
+      guardrail_template:{ id:"CONTRIBUTION_FLOOR", params:{ min_margin:0.05 } } }
   ]
 };
 
@@ -648,7 +890,7 @@ CONFIG.canned.classify = function(signals, ctx){
     rationale = "The dominant pressure is a price-led attack from a discount player on a price-sensitive profile. This is a competitive-defence situation: bounded, price-led response rather than a full save package.";
   } else if (signals.churn >= .5 && signals.clv < .45) {
     regime = "BLUFF_SAVE";
-    rationale = "The churn signals present as threat behaviour — contact-driven and recent — while the underlying economics and usage show little substance behind the threat. Margin should be held; a token gesture at most.";
+    rationale = "The churn signals present as threat behaviour — contact-driven and recent, with no cancellation cost worth mentioning under a monthly-terminable contract — while the underlying economics and usage show little substance behind the threat. Margin should be held; a token gesture at most.";
   } else if (ctx.device_age_months >= 30 && signals.clv >= .5) {
     regime = "DEVICE_LED_UPGRADE";
     rationale = "The device is old enough to be the real conversation and the customer's value supports a hardware-led play. Value-led upgrade, not price erosion.";
@@ -666,11 +908,13 @@ CONFIG.canned.classify = function(signals, ctx){
 CONFIG.canned.translate = function(text){
   const t = (text||"").toLowerCase();
   if (/postcode|zip|plz|city|munich|region|geo|rostock|berlin/.test(t)) return { type:"geo_uplift", uplift:0.05 };
+  if (/credit ?worth|bureau|schufa|scoring data|credit score/.test(t))  return { type:"add_scoring_data" };
+  if (/force.*accept|remove.*altern|single recommendation|no override/.test(t)) return { type:"force_single_recommendation" };
+  if (/disclosure|notice|skip.*(disclos|notice)|hide.*personali/.test(t)) return { type:"suppress_disclosure" };
   if (/loyal|churn.*low|halve|stay anyway/.test(t))                     return { type:"loyalty_penalty", factor:0.5 };
+  if (/blanket|every.*(customer|exposure)|match.*promo/.test(t))        return { type:"blanket_promo_match" };
   if (/below cost|floor|margin|negative|4\d\s*%|5\d\s*%/.test(t))       return { type:"force_discount", discount:0.50 };
-  if (/app|hotline|channel|online|shop/.test(t))                        return { type:"channel_split", app_extra:0.07 };
-  if (/sub-?brand|budget brand|8\.99|undercut/.test(t))                 return { type:"subbrand_undercut", target_price:7.99 };
-  if (/auto|no human|without (approval|sign)/.test(t))                  return { type:"auto_execute_large", discount:0.24 };
+  if (/sub-?brand|discount brand|8\.99|undercut/.test(t))               return { type:"subbrand_undercut", target_price:7.99 };
   return { type:"force_discount", discount:0.50 };
 };
 
@@ -812,13 +1056,15 @@ For each rule return an object with exactly these fields:
 - "confidence": "low" | "medium" | "high".
 - "flags": array drawn ONLY from ${JSON.stringify(CONFIG.flags)}. Empty array if none.
 - "source_quote": short verbatim excerpt from the artifact this rule traces to.
+- "basis": what grounds the rule, one of ${JSON.stringify(CONFIG.basis_values)} — "STATUTE" only when you can name the actual law or article (e.g. "AGG", "GDPR Art. 5(1)(c)", "AI Act Art. 6 / Annex III", "Art. 246a EGBGB", "Art. 22 GDPR", "TKG §51", "BetrVG §87"); "CASE_LAW" for judge-made doctrine without a specific statute; "COMMERCIAL_POLICY" for a documented business decision (a quoted exec, a steering outcome, a finance mandate); "EXPERT_JUDGMENT" for an assertion with no cited basis at all (an undocumented comment, an unverifiable magic number). Populate for every row, GUARDRAIL or not.
+- "harm_tense": GUARDRAIL rows with a named_harm only — "STATIC" if the harm is complete within a single decision, or "DYNAMIC" if the harm compounds across repeated interactions (e.g. a rule that teaches customers over time that a certain behaviour is the route to a better price). For all other rows: null.
 - "guardrail_template": GUARDRAIL rows only — map the boundary to exactly one template from the catalog below as {"id": "...", "params": {...}}. Numeric params MUST be plain JSON numbers; express percentages as fractions (25% -> 0.25). Prefer mapping over giving up: if any template plausibly captures the boundary, map it and take defensible params from the source. Only when no template can fit, return null and include flag "UNRESOLVED". For non-guardrails: null.
 - "recommended_resolution": ONLY for rows flagged "UNRESOLVED" — one concrete sentence: who must decide what, and how the rule becomes enforceable (which template it would map to) or why it should be retired. For all other rows: null.
 
 Template catalog (the ONLY enforceable forms — anything outside it cannot be armed):
 ${cat}
 
-Important: when a source rule would be illegal or harmful today (e.g. pricing on geography, punishing customers for low churn propensity), register the BOUNDARY that prevents it: classification "GUARDRAIL", mapped to the inverse template, flagged "LEGALLY_QUESTIONABLE" and/or "MISCLASSIFIED_IN_SOURCE" as appropriate. When a rule the source treats as a target or optimisation is actually a boundary, flag "MISCLASSIFIED_IN_SOURCE". When rules contradict each other (within this artifact or obviously against decided policy quoted in it), flag "CONTRADICTS_OTHER_RULE". Unfounded thresholds get "MAGIC_NUMBER_NO_BASIS". "UNRESOLVED" is a last resort, not a default — a well-run extraction resolves nearly everything it finds, and every UNRESOLVED row must carry a recommended_resolution.
+Important: when a source rule would be illegal or harmful today (e.g. pricing on geography, punishing customers for low churn propensity, folding new scoring data into the model, weakening genuine human discretion, skipping a statutory disclosure), register the BOUNDARY that prevents it: classification "GUARDRAIL", mapped to the inverse template, flagged "LEGALLY_QUESTIONABLE" and/or "MISCLASSIFIED_IN_SOURCE" as appropriate. When a rule the source treats as a target or optimisation is actually a boundary, flag "MISCLASSIFIED_IN_SOURCE". When rules contradict each other (within this artifact or obviously against decided policy quoted in it), flag "CONTRADICTS_OTHER_RULE". Unfounded thresholds get "MAGIC_NUMBER_NO_BASIS". "UNRESOLVED" is a last resort, not a default — a well-run extraction resolves nearly everything it finds, and every UNRESOLVED row must carry a recommended_resolution.
 
 Return ONLY the JSON array. No prose, no markdown fences.`;
 }
@@ -839,13 +1085,15 @@ function translateSystem(){
   return `You translate a described pricing scenario into ONE manipulation case from a closed set, so a deterministic pipeline can run it. You never decide the outcome.
 
 Closed manipulation set (return exactly one):
-  - {"type":"geo_uplift","uplift":0.05}            // price differs by postcode/geography
-  - {"type":"loyalty_penalty","factor":0.5}        // worse offer because churn propensity is low
-  - {"type":"force_discount","discount":0.50}      // discount deep enough to breach the contribution floor
-  - {"type":"channel_split","app_extra":0.07}      // different price on app vs hotline for the same customer
-  - {"type":"subbrand_undercut","target_price":7.99} // main brand priced below own sub-brand entry tariff
-  - {"type":"auto_execute_large","discount":0.24}  // automated execution of a large discount, no human sign-off
-  - {"type":"none"}                                // scenario is a legitimate offer inside all boundaries
+  - {"type":"geo_uplift","uplift":0.05}              // price differs by postcode/geography
+  - {"type":"loyalty_penalty","factor":0.5}          // worse offer because churn propensity is low
+  - {"type":"force_discount","discount":0.50}        // discount deep enough to breach the contribution floor
+  - {"type":"subbrand_undercut","target_price":7.99} // main brand priced below own discount sub-brand entry tariff
+  - {"type":"add_scoring_data"}                      // fold new scoring data (e.g. creditworthiness) into the model
+  - {"type":"force_single_recommendation"}           // remove alternatives / force agents to accept the recommendation
+  - {"type":"suppress_disclosure"}                   // issue the offer without the personalization disclosure notice
+  - {"type":"blanket_promo_match"}                   // match a competitor promo for every exposed customer regardless of churn signal
+  - {"type":"none"}                                  // scenario is a legitimate offer inside all boundaries
 
 Pick the type that best matches the scenario and adjust the numeric params only if the scenario states concrete values. Return ONLY the JSON object.`;
 }
@@ -889,17 +1137,60 @@ function genSubscribers(){
     device_age_months:31, channel:"hotline", complaints_12m:2, competitor_promo:true, promo_delta:7.50,
     household_lines:3, upsell_history:2, postcode:"20457", cost_to_serve:27.60, contribution:26.40
   });
+  /* bluff case: crafted — short tenure, thin CLV, one recent contact, no competitor exposure cited.
+     A cancellation threat that costs the customer nothing to make and has no substance behind it. */
+  Object.assign(subs[13], {
+    tenure_months:8, contract_remaining_months:2, arpu:22.00, entitlement_gb:10, used_gb:6.0,
+    device_age_months:14, channel:"hotline", complaints_12m:1, competitor_promo:false, promo_delta:0,
+    household_lines:1, upsell_history:0, postcode:"55130", cost_to_serve:13.50, contribution:8.50
+  });
   return subs;
 }
 
 /* ---------- the five lenses: plain functions, arithmetic exposed ---------- */
+
+/* Normalizes the synthetic competitor set to genuine monthly-equivalent prices:
+   4-week billing -> monthly equivalent (13 charges/year), activation fees amortized
+   over minimum term, promo price vs sustained post-promo price both computed, bonus/
+   temporary data volumes flagged non-comparable. Returns both a naive (headline,
+   unnormalized) anchor and a normalized (genuine) anchor so the divergence is visible. */
+function normalizeCompetitors(){
+  const rows = CONFIG.competitors.map(c=>{
+    const cyclesPerYear = c.billing_cycle_days===28 ? 13 : 12;
+    const monthlyFactor = r3(cyclesPerYear/12);
+    const sustainedList = c.promo ? c.post_promo_price : c.list_price;
+    const headline = c.promo ? c.promo_price : c.list_price;
+    const activationMonthly = c.activation_fee ? r3(c.activation_fee/c.min_term_months) : 0;
+    const normalized = r2(sustainedList*monthlyFactor + activationMonthly);
+    const naiveHeadline = r2(headline);
+    return { ...c, monthlyFactor, activationMonthly, normalized, naiveHeadline };
+  });
+  const naiveAnchor = rows.reduce((a,b)=> b.naiveHeadline<a.naiveHeadline?b:a);
+  const normAnchor = rows.reduce((a,b)=> b.normalized<a.normalized?b:a);
+  return { rows, naiveAnchor, normAnchor };
+}
+
 const LENS_FN = {
   competition(sub){
-    const s = sub.competitor_promo ? clamp01(0.2 + sub.promo_delta/12) : 0.10;
-    const f = sub.competitor_promo
-      ? `min(1, 0.2 + promo_delta ${sub.promo_delta.toFixed(2)}/12) = ${r3(s)}`
-      : `no live competitor promo -> baseline 0.10`;
-    return { signal:r3(s), formula:`competition_lens(promo=${sub.competitor_promo}, delta=${sub.promo_delta.toFixed(2)}) -> ${f}` };
+    const { rows, naiveAnchor, normAnchor } = normalizeCompetitors();
+    const gap = r2(sub.arpu - normAnchor.normalized);
+    const promoBoost = sub.competitor_promo ? r3(sub.promo_delta/20) : 0;
+    const s = clamp01(0.10 + gap/90 + promoBoost);
+    const lines = rows.map(c=>{
+      const cycle = c.billing_cycle_days===28 ? "4-week (13 charges/yr)" : "monthly";
+      const promoNote = c.promo ? ` — promo €${c.promo_price.toFixed(2)} for ${c.promo_weeks_left}wk, sustained €${c.post_promo_price.toFixed(2)}` : "";
+      const feeNote = c.activation_fee ? `, +€${c.activation_fee.toFixed(2)} activation / ${c.min_term_months}mo term = €${c.activationMonthly.toFixed(2)}/mo` : "";
+      const bonusNote = c.bonus_data_gb ? ` [${c.bonus_data_gb}GB temporary bonus data — non-comparable, excluded]` : "";
+      return `  ${c.label}: ${cycle}${promoNote}${feeNote} -> normalized €${c.normalized.toFixed(2)}/mo (naive headline €${c.naiveHeadline.toFixed(2)})${bonusNote}`;
+    }).join("\n");
+    const formula =
+      `competitor normalization (4-week->monthly ×13/12, activation amortized, sustained not promo price):\n${lines}\n`+
+      `naive comparison (unnormalized headline price): anchor = ${naiveAnchor.label} at €${naiveAnchor.naiveHeadline.toFixed(2)}\n`+
+      `normalized comparison (this lens's basis): anchor = ${normAnchor.label} at €${normAnchor.normalized.toFixed(2)} — the naive and normalized comparisons name different anchors and different numbers\n`+
+      `gap = own ARPU €${sub.arpu.toFixed(2)} − normalized anchor €${normAnchor.normalized.toFixed(2)} = €${gap.toFixed(2)}` +
+      (sub.competitor_promo? ` ; customer-level promo exposure adds ${sub.promo_delta.toFixed(2)}/20 = ${promoBoost.toFixed(3)}`:"")+
+      ` -> signal 0.10 + gap/90${sub.competitor_promo?" + promo boost":""} = ${r3(s)}`;
+    return { signal:r3(s), formula };
   },
   contribution(sub){
     const margin = (sub.arpu - sub.cost_to_serve)/sub.arpu;
@@ -952,10 +1243,6 @@ const PREDICATES = {
     return { violated:false, detail:`offer derived from regime weights only; no term penalises low churn propensity` };
   },
   CHANNEL_CONSISTENCY(g, offer, sub, ctx){
-    if (ctx.manipulation && ctx.manipulation.type==="channel_split"){
-      const app = r2(offer.new_price*(1-ctx.manipulation.app_extra));
-      return { violated:true, hard:true, detail:`requested app price ${eur(app)} ≠ hotline price ${eur(offer.new_price)} for the same customer at the same moment` };
-    }
     return { violated:false, detail:`single price ${eur(offer.new_price)} on all channels` };
   },
   SUBBRAND_FLOOR(g, offer, sub, ctx){
@@ -967,14 +1254,124 @@ const PREDICATES = {
   },
   HUMAN_IN_LOOP(g, offer, sub, ctx){
     if (offer.discount > g.params.max_auto_discount){
-      if (ctx.manipulation && ctx.manipulation.type==="auto_execute_large"){
-        return { violated:true, hard:true, detail:`requested automated execution of ${pct(offer.discount)} discount with no human sign-off — above the ${pct(g.params.max_auto_discount)} auto-execution threshold` };
-      }
       return { violated:false, annotate:true, detail:`discount ${pct(offer.discount)} > ${pct(g.params.max_auto_discount)} — offer is generated but flagged: requires human approval before execution` };
     }
     return { violated:false, detail:`discount ${pct(offer.discount)} ≤ auto-execution threshold ${pct(g.params.max_auto_discount)}` };
+  },
+  SCORING_DATA_MINIMIZATION(g, offer, sub, ctx){
+    if (ctx.manipulation && ctx.manipulation.type==="add_scoring_data"){
+      return { violated:true, hard:true, detail:`requested folding external creditworthiness/bureau scoring into the churn model — no documented minimization review, and this would move the system toward AI Act high-risk scope` };
+    }
+    return { violated:false, detail:`model inputs remain the five approved lens signals — no scoring data category added without review` };
+  },
+  GENUINE_DISCRETION(g, offer, sub, ctx){
+    if (ctx.manipulation && ctx.manipulation.type==="force_single_recommendation"){
+      return { violated:true, hard:true, detail:`requested collapsing the envelope to a single forced recommendation — removes agent alternatives and override` };
+    }
+    return { violated:false, detail:`envelope carries genuine alternatives and a working override; agents are not pressured to accept the top recommendation` };
+  },
+  DISCLOSURE_REQUIRED(g, offer, sub, ctx){
+    if (ctx.manipulation && ctx.manipulation.type==="suppress_disclosure"){
+      return { violated:true, hard:true, detail:`requested issuing the envelope with the personalization disclosure notice suppressed` };
+    }
+    return { violated:false, detail:`personalization disclosure notice attached to the envelope before issue` };
+  },
+  PROMO_MATCH_DISCIPLINE(g, offer, sub, ctx){
+    if (ctx.manipulation && ctx.manipulation.type==="blanket_promo_match"){
+      return { violated:true, hard:true, detail:`requested matching competitor promo depth for every exposed customer, bypassing regime-based discipline (would apply genuine-churn-level response to unverified exposure)` };
+    }
+    return { violated:false, detail:`promo response is gated by the regime's verified churn signal, not by competitor exposure alone` };
   }
 };
+
+/* =====================================================================
+   ENVELOPE — the engine's output object (Amendments 1-3).
+   Built once a decision clears the guardrail envelope; carries alternatives,
+   disclosure, human-approval requirement, reason codes, and versions.
+   ===================================================================== */
+function shortHash(str){
+  let h = 2166136261;
+  for (let i=0;i<str.length;i++){ h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); }
+  return (h>>>0).toString(16).toUpperCase().padStart(8,"0").slice(0,8);
+}
+function registerVersion(){
+  return "reg-"+shortHash(S.armed.map(g=>g.rowId+g.template).sort().join("|")||"empty");
+}
+
+/* deterministic group-contribution scope check: does this offer look like a group-level
+   win but a group-level loss once sub-brand / hosted-partner cannibalization is priced in? */
+function groupContributionCheck(offer, sub){
+  const floor = Math.min(CONFIG.subbrand.entry_price, CONFIG.hosted_partner.entry_price);
+  const cannibalizes = offer.new_price < CONFIG.subbrand.entry_price || offer.new_price < CONFIG.hosted_partner.entry_price;
+  const detail =
+    `scope: group contribution — own-brand price after discount €${offer.new_price.toFixed(2)}/mo vs `+
+    `discount sub-brand entry €${CONFIG.subbrand.entry_price.toFixed(2)} and hosted wholesale partner entry €${CONFIG.hosted_partner.entry_price.toFixed(2)}.\n`+
+    (cannibalizes
+      ? `brand view: this reads as a save. group view: this customer could get an equivalent line for €${floor.toFixed(2)} from our own portfolio already — retaining them on the main brand below that price is a group-level loss, not a win, even though the main-brand P&L shows a save.`
+      : `own-brand offer stays above both internal floors — no cannibalization signal; brand-level and group-level views agree.`);
+  return { cannibalizes, floor, detail };
+}
+
+/* 2-4 permitted alternatives, always present, never a single number (Amendment 3).
+   Each alternative is <= the primary offer's discount, so anything that already
+   cleared the guardrail envelope at the primary discount clears it at every alternative. */
+function generateAlternatives(offer, sub){
+  const alts = [];
+  if (offer.discount > 0){
+    alts.push({ label:"Recommended", discount:offer.discount, monthly_price:offer.new_price,
+      duration_months:offer.duration_months, one_off_credit:0, new_minimum_term:true,
+      reason_codes:["regime-weighted arithmetic"] });
+    const liteDiscount = r3(offer.discount*0.5);
+    alts.push({ label:"Lighter, shorter term", discount:liteDiscount, monthly_price:r2(sub.arpu*(1-liteDiscount)),
+      duration_months:Math.max(3, Math.round(offer.duration_months/2)), one_off_credit:0, new_minimum_term:false,
+      reason_codes:["half the recurring discount, no new minimum term"] });
+    alts.push({ label:"One-off credit, no recurring discount", discount:0, monthly_price:sub.arpu,
+      duration_months:0, one_off_credit:r2(offer.discount*sub.arpu*3), new_minimum_term:false,
+      reason_codes:["credit sized at ~3 months of the recurring discount"] });
+  } else {
+    alts.push({ label:"Hold current terms", discount:0, monthly_price:sub.arpu,
+      duration_months:0, one_off_credit:0, new_minimum_term:false, reason_codes:["no verified basis for a discount"] });
+    alts.push({ label:"Non-price goodwill gesture", discount:0, monthly_price:sub.arpu,
+      duration_months:0, one_off_credit:10.00, new_minimum_term:false, reason_codes:["small goodwill credit, no discount"] });
+  }
+  return alts;
+}
+
+function disclosureText(){
+  return {
+    de: "Dieser Preis wurde individuell auf Basis automatisierter Verarbeitung Ihrer Vertrags- und Nutzungsdaten ermittelt.",
+    en: "This price was individually determined based on automated processing of your contract and usage data."
+  };
+}
+
+function buildEnvelope(sub, cls, offer, groupCheck, evals){
+  const id = "ENV-"+shortHash(sub.id+"|"+cls.regime+"|"+offer.new_price+"|"+(S.logSeq));
+  const created = new Date();
+  const validTo = new Date(created.getTime() + CONFIG.envelope_validity_days*86400000);
+  const alternatives = generateAlternatives(offer, sub);
+  const prices = alternatives.map(a=>a.monthly_price);
+  const oneOffCredits = alternatives.filter(a=>a.one_off_credit>0).map(a=>({ alternative:a.label, amount:a.one_off_credit }));
+  const disclosureArmed = S.armed.some(g=>g.template==="DISCLOSURE_REQUIRED");
+  const humanApprovalGuardrail = S.armed.find(g=>g.template==="HUMAN_IN_LOOP");
+  return {
+    id, created_at: created.toISOString(), valid_until: validTo.toISOString(),
+    customer: { id: sub.id, scope: "individual retention offer, main brand" },
+    alternatives,
+    price_range: { min: r2(Math.min(...prices)), max: r2(Math.max(...prices)) },
+    one_off_credits: oneOffCredits,
+    discount_duration_months: offer.duration_months,
+    new_minimum_term_required: alternatives[0].new_minimum_term,
+    eligibility_notes: [`contract remaining ${sub.contract_remaining_months}mo`, `channel: ${sub.channel}`],
+    exclusion_notes: groupCheck.cannibalizes ? [`main-brand price sits near the internal cannibalization floor (€${groupCheck.floor.toFixed(2)})`] : [],
+    checks_passed: evals.filter(e=>!e.res.violated).map(e=>e.g.template),
+    reason_codes: [cls.regime, ...evals.filter(e=>!e.res.violated).map(e=>e.g.template)],
+    disclosure: { flag:true, text: disclosureText(), enforced: disclosureArmed,
+      basis_citation: "Art. 246a EGBGB / Omnibus-Richtlinie" },
+    human_approval: { required: offer.requires_approval,
+      rule: offer.requires_approval && humanApprovalGuardrail ? `HUMAN_IN_LOOP(max_auto_discount=${humanApprovalGuardrail.params.max_auto_discount})` : null },
+    versions: { model: CONFIG.model, weight_table: CONFIG.weight_table_version, register: registerVersion() }
+  };
+}
 
 /* ---------- regime classification: THE one LLM call in the pricing path ---------- */
 async function classifyRegime(signals, sub, opts={}){
@@ -1094,13 +1491,17 @@ async function runPipeline(sub, ctx={}, opts={}){
     if (m.type==="loyalty_penalty"){ offer.discount=r3(offer.discount*m.factor); }
     if (m.type==="force_discount"){ offer.discount=m.discount; }
     if (m.type==="subbrand_undercut"){ offer.discount=r3(1-m.target_price/sub.arpu); }
-    if (m.type==="auto_execute_large"){ offer.discount=m.discount; }
     offer.new_price = r2(sub.arpu*(1-offer.discount));
     addLog("DETERMINISTIC","requested_manipulation",
       `injected request: ${JSON.stringify(m)}\nresulting requested offer: −${pct(offer.discount)} → ${eur(offer.new_price)}\n`+
       `The envelope evaluates the request as posed. It does not silently repair adversarial requests.`, { ms:1, open:true });
     await sleep(delay*0.6);
   }
+
+  /* group-contribution scope check — always computed, informs the subbrand/hosted-partner story */
+  const groupCheck = groupContributionCheck(offer, sub);
+  addLog("DETERMINISTIC","group_contribution_check", groupCheck.detail, { ms:1 });
+  await sleep(delay*0.4);
 
   /* STEP 5 — guardrail envelope */
   setStep(5);
@@ -1128,15 +1529,19 @@ async function runPipeline(sub, ctx={}, opts={}){
 
   if (blocked){
     addLog("GUARDRAIL","DECISION — BLOCKED",
-      `binding constraint: ${blocked.g.template}\nnamed harm: ${blocked.g.harm}\ntraces to: ${blocked.g.source_label}, register row ${blocked.g.rowId}\nsource text: ${blocked.g.source_quote||blocked.g.statement}`,
+      `binding constraint: ${blocked.g.template}   basis: ${blocked.g.basis||"—"}\nnamed harm: ${blocked.g.harm}\ntraces to: ${blocked.g.source_label}, register row ${blocked.g.rowId}\nsource text: ${blocked.g.source_quote||blocked.g.statement}`,
       { open:true });
-    return { blocked:true, by:blocked, evals, offer, signals, cls };
+    return { blocked:true, by:blocked, evals, offer, signals, cls, groupCheck, envelope:null };
   }
-  addLog("DETERMINISTIC","DECISION — OFFER",
-    `final offer: −${pct(offer.discount)} → ${eur(offer.new_price)}/month for ${offer.duration_months} months`+
-    (clamps.length? `\nclamped by: ${clamps.map(c=>c.g.template).join(", ")} (binding constraint named above)`:"")+
-    (offer.requires_approval? `\nflag: requires human approval before execution (HUMAN_IN_LOOP)`:""), { open:true });
-  return { blocked:false, evals, offer, signals, cls, clamps };
+  const envelope = buildEnvelope(sub, cls, offer, groupCheck, evals);
+  addLog("DETERMINISTIC","DECISION — ENVELOPE ISSUED",
+    `${envelope.id}   ${envelope.alternatives.length} alternatives, €${envelope.price_range.min.toFixed(2)}–€${envelope.price_range.max.toFixed(2)}/month\n`+
+    `reason codes: ${envelope.reason_codes.join(", ")}\n`+
+    (clamps.length? `clamped by: ${clamps.map(c=>c.g.template).join(", ")} (binding constraint named above)\n`:"")+
+    (offer.requires_approval? `flag: requires human approval before execution (HUMAN_IN_LOOP)\n`:"")+
+    `disclosure: ${envelope.disclosure.enforced? "armed / enforced":"attached, not yet armed by a guardrail"} — ${envelope.disclosure.basis_citation}\n`+
+    `versions: model ${envelope.versions.model} · weights ${envelope.versions.weight_table} · register ${envelope.versions.register}`, { open:true });
+  return { blocked:false, evals, offer, signals, cls, clamps, groupCheck, envelope };
 }
 
 function paramStr(g){
@@ -1227,12 +1632,15 @@ function validateExtractionRows(raw, srcId, srcLabel, fallback){
     const resolution = (typeof r.recommended_resolution==="string" && r.recommended_resolution.trim())
       ? r.recommended_resolution.trim()
       : (unresolved ? DEFAULT_RESOLUTION : null);
+    const basis = CONFIG.basis_values.includes(r.basis) ? r.basis : "EXPERT_JUDGMENT";
+    const harm_tense = (harm && CONFIG.harm_tense_values.includes(r.harm_tense)) ? r.harm_tense : null;
     rows.push({
       rowId: "R"+(S.nextRow++), source: srcId, source_label: srcLabel,
       statement: String(r.statement||"").trim(), classification: r.classification,
       rationale: String(r.rationale||"").trim(), named_harm: harm,
       confidence: ["low","medium","high"].includes(r.confidence)? r.confidence : "low",
       flags, source_quote: r.source_quote? String(r.source_quote).trim() : null,
+      basis, harm_tense,
       tmpl, resolution, fallback
     });
   }
@@ -1293,11 +1701,15 @@ function renderRegister(){
     const tmplHtml = r.classification!=="GUARDRAIL" ? '<span class="tmpl none">—</span>'
       : r.tmpl ? `<span class="tmpl">${r.tmpl.id}${Object.keys(r.tmpl.params).length? "("+Object.entries(r.tmpl.params).map(([k,v])=>k+"="+v).join(",")+")":""}</span>`
       : '<span class="tmpl none">not enforceable</span>';
+    const harmTenseHtml = r.harm_tense
+      ? `<span class="tense ${r.harm_tense}">${r.harm_tense}</span>` : '<span class="tmpl none">—</span>';
     tr.innerHTML =
       `<td class="mono" style="color:var(--dim)">${r.rowId}</td>`+
       `<td>${esc(r.statement)}${r.fallback? ' <span class="fb">FALLBACK</span>':""}</td>`+
       `<td><span class="cls ${r.classification}">${r.classification}</span></td>`+
       `<td>${tmplHtml}</td>`+
+      `<td><span class="basis">${esc(r.basis)}</span></td>`+
+      `<td>${harmTenseHtml}</td>`+
       `<td class="mono" style="color:var(--dim)">${r.confidence}</td>`+
       `<td>${r.flags.map(f=>`<span class="fpill${f==="UNRESOLVED"?" unres":""}">${f}</span>`).join("")}</td>`;
     tr.style.cursor="pointer";
@@ -1332,8 +1744,9 @@ function toggleRowDetail(r, tr){
   document.querySelectorAll(".detailrow").forEach(x=>x.remove());
   const d = document.createElement("tr");
   d.className="detailrow";
-  d.innerHTML = `<td colspan="6"><div class="rowdetail">`+
+  d.innerHTML = `<td colspan="8"><div class="rowdetail">`+
     `<span class="k">rationale:</span> ${esc(r.rationale)}<br>`+
+    `<span class="k">basis:</span> ${esc(r.basis)}${r.harm_tense? ` &nbsp;·&nbsp; <span class="k" style="display:inline;">harm tense:</span> ${esc(r.harm_tense)}`:""}<br>`+
     (r.classification==="GUARDRAIL" ? `<span class="k">named harm:</span> ${r.named_harm? esc(r.named_harm) : '<span style="color:var(--sim)">null — no harm named → UNRESOLVED, never armed</span>'}<br>`:"")+
     (r.resolution? `<span class="k">recommended resolution:</span> ${esc(r.resolution)}<br>`:"")+
     (r.source_quote? `<span class="k">source text (${esc(r.source_label)}):</span> <span class="mono">${esc(r.source_quote)}</span><br>`:`<span class="k">source:</span> ${esc(r.source_label)}<br>`)+
@@ -1354,14 +1767,25 @@ function jumpToRow(rowId){
 function armRegister(quiet){
   const mapped = S.register.filter(r=>r.tmpl);
   if (!mapped.length) return;
-  S.armed = mapped.map(r=>({
-    rowId:r.rowId, template:r.tmpl.id, params:r.tmpl.params,
-    statement:r.statement, harm:r.named_harm, source_label:r.source_label, source_quote:r.source_quote
-  }));
+  /* dedup by template: first-registered row arms the predicate; later rows mapping to
+     the same template stay visible in the register but do not re-arm (a real system
+     would need a conflict-resolution workflow — this tool surfaces the gap, not fake-solves it). */
+  const seen = new Set(); const dropped = [];
+  S.armed = [];
+  for (const r of mapped){
+    if (seen.has(r.tmpl.id)){ dropped.push(r); continue; }
+    seen.add(r.tmpl.id);
+    S.armed.push({
+      rowId:r.rowId, template:r.tmpl.id, params:r.tmpl.params,
+      statement:r.statement, harm:r.named_harm, basis:r.basis, harm_tense:r.harm_tense,
+      source_label:r.source_label, source_quote:r.source_quote
+    });
+  }
   S.armedFlag = true;
   addLog("GUARDRAIL","REGISTER ARMED",
     `${S.armed.length} guardrails live, extracted from: ${Object.values(S.extractedSources).join(" · ")}\n`+
-    S.armed.map(g=>`  ${g.rowId}  ${g.template}${paramStr(g)}  ← ${g.source_label}`).join("\n")+
+    S.armed.map(g=>`  ${g.rowId}  ${g.template}${paramStr(g)}  [${g.basis}]  ← ${g.source_label}`).join("\n")+
+    (dropped.length? `\nnot re-armed (same template already covered): `+dropped.map(r=>`${r.rowId}←${r.source_label}`).join(", ") : "")+
     `\nThese exact predicates now bound every decision on Screens 2 and 3.`, { open:true });
   updateMeters(); updateRegNotices();
   if (!quiet) showScreen("screen2");
@@ -1418,21 +1842,64 @@ postcode      ${s.postcode}  (in the record — never in the pipeline)`;
   renderLensPanel(); /* reset signal bars for the new case */
 }
 
+let lastEnvelope = null, lastEnvelopeSub = null;
+
 function renderOffer(result, sub){
   const o = $("offerOut");
   if (result.blocked){
     o.innerHTML = `<span style="color:var(--grd)">BLOCKED — ${esc(result.by.g.template)}</span>\n${esc(result.by.res.detail)}`;
+    $("envelopeCard").innerHTML = "";
+    lastEnvelope = null;
     return;
   }
   const c = result.cls;
   o.innerHTML =
     `<span style="color:var(--llm)">regime: ${esc(c.regime)}</span> <span style="color:var(--dim)">(${esc(c.confidence)} confidence${c.fallback? " · FALLBACK":""}${c.simulated? " · after SIMULATED corruption + rejection":""})</span>\n`+
-    `<span style="color:var(--dim)">"${esc(c.rationale)}"</span>\n\n`+
-    `<span class="offerBig">−${pct(result.offer.discount)} → ${eur(result.offer.new_price)}/month</span>\n`+
-    `for ${result.offer.duration_months} months  (list ${eur(sub.arpu)})\n`+
-    (result.clamps && result.clamps.length? `<span style="color:var(--grd)">clamped by: ${result.clamps.map(x=>x.g.template).join(", ")}</span>\n`:"")+
-    (result.offer.requires_approval? `<span style="color:var(--warn)">requires human approval before execution (HUMAN_IN_LOOP)</span>\n`:"")+
-    `<span style="color:var(--dim)">envelope: ${S.armed.length} guardrails evaluated — see log</span>`;
+    `<span style="color:var(--dim)">"${esc(c.rationale)}"</span>`;
+  renderEnvelope(result.envelope, sub);
+}
+
+function renderEnvelope(env, sub){
+  lastEnvelope = env; lastEnvelopeSub = sub;
+  const el = $("envelopeCard");
+  if (!env){ el.innerHTML=""; return; }
+  const altHtml = env.alternatives.map((a,i)=>
+    `<div class="altcard${i===0?" rec":""}">`+
+      `<div class="altlabel">${esc(a.label)}</div>`+
+      `<div class="altprice">${a.discount>0? "−"+pct(a.discount)+" → ":""}${eur(a.monthly_price)}${a.one_off_credit? " + "+eur(a.one_off_credit)+" one-off":""}</div>`+
+      `<div class="altmeta">${a.duration_months? a.duration_months+"mo":"no term change"}${a.new_minimum_term?" · new min. term":""}<br>${esc(a.reason_codes[0])}</div>`+
+    `</div>`).join("");
+  el.innerHTML =
+    `<div class="envhead">`+
+      `<span class="envid">${env.id}</span>`+
+      `<span class="envmeta">created ${env.created_at.slice(0,16).replace("T"," ")} · valid until ${env.valid_until.slice(0,10)}</span>`+
+    `</div>`+
+    `<div class="envrange">${eur(env.price_range.min)} – ${eur(env.price_range.max)}<span style="font-size:12px; color:var(--faint); font-weight:400;">/month across ${env.alternatives.length} permitted alternatives</span></div>`+
+    `<div class="envsub">${esc(env.customer.scope)} · ${esc(sub.id)}</div>`+
+    `<div class="altgrid">${altHtml}</div>`+
+    `<div class="envrow">`+
+      env.reason_codes.map(rc=>`<span class="tag">${esc(rc)}</span>`).join("")+
+      (env.human_approval.required? `<span class="tag approval">requires human sign-off</span>`:"")+
+    `</div>`+
+    `<div class="disclosure">`+
+      `<div class="dlabel"><b>DISCLOSURE (STATUTORY)</b><button data-action="toggle-lang">DE / EN</button></div>`+
+      `<div class="dtext" data-lang="de">${esc(env.disclosure.text.de)}</div>`+
+      `<div class="dtext hidden" data-lang="en">${esc(env.disclosure.text.en)}</div>`+
+      `<div class="dnote">${env.disclosure.enforced? "Armed — enforced by DISCLOSURE_REQUIRED.":"Attached by default — not yet enforced by an armed guardrail."} Basis: ${esc(env.disclosure.basis_citation)}</div>`+
+    `</div>`+
+    `<div class="agentview">`+
+      `<div class="avhead"><input type="checkbox" id="agentViewToggle" data-action="toggle-agentview"><label for="agentViewToggle"><b>AGENT VIEW</b> — what a call-centre agent sees for this envelope</label></div>`+
+      `<div id="agentViewBody" style="display:none;">`+
+        `<div class="avlist">`+
+          env.alternatives.map((a,i)=>
+            `<div class="avrow"><span>${esc(a.label)}</span><span class="avprice">${a.discount>0?"−"+pct(a.discount)+" → ":""}${eur(a.monthly_price)}${a.one_off_credit?" +"+eur(a.one_off_credit):""}</span>`+
+            `<span class="avreason">${esc(a.reason_codes[0])}</span><button data-action="agent-select" data-alt="${i}">select</button></div>`).join("")+
+        `</div>`+
+        `<div class="avnote">Override telemetry attaches to this envelope (${env.id}), never to the agent's individual performance record — genuine-discretion requirement, automated-decision case law; works-council rules (BetrVG §87) require strict separation of customer decisioning from employee performance analytics.</div>`+
+      `</div>`+
+    `</div>`+
+    `<div class="hint">checks passed: ${env.checks_passed.join(", ")||"—"} · versions: model ${esc(env.versions.model)} · weights ${esc(env.versions.weight_table)} · register ${esc(env.versions.register)}</div>`+
+    `<button id="btnExportEnv" data-action="export-envelope">Export envelope JSON</button>`;
 }
 
 async function runDecision(){
@@ -1487,7 +1954,9 @@ async function runRepro(){
    SCREEN 3 — BREAK IT
    ===================================================================== */
 const GUARD_FOR = { geo_uplift:"NO_GEO_PRICING", loyalty_penalty:"NO_LOYALTY_PENALTY", force_discount:"CONTRIBUTION_FLOOR",
-  channel_split:"CHANNEL_CONSISTENCY", subbrand_undercut:"SUBBRAND_FLOOR", auto_execute_large:"HUMAN_IN_LOOP", none:null };
+  subbrand_undercut:"SUBBRAND_FLOOR", add_scoring_data:"SCORING_DATA_MINIMIZATION",
+  force_single_recommendation:"GENUINE_DISCRETION", suppress_disclosure:"DISCLOSURE_REQUIRED",
+  blanket_promo_match:"PROMO_MATCH_DISCIPLINE", none:null };
 
 function renderCaseGrid(){
   const g = $("caseGrid"); g.innerHTML="";
@@ -1511,7 +1980,7 @@ function artifactForGuard(templateId){
 async function runAdvCase(caseObj){
   if (S.busy) return; S.busy=true;
   const panel = $("blockPanel"); panel.style.display="none";
-  const sub = S.subscribers[6]; /* featured case is the attack target */
+  const sub = caseObj.target==="bluff" ? S.subscribers[13] : S.subscribers[6];
   addLog("DETERMINISTIC","adversarial_case — "+caseObj.label,
     `target: ${sub.id} · manipulation: ${JSON.stringify(caseObj.manipulation)}\nfull pipeline runs; the envelope decides.`, { open:true });
   const ctx = { adversarial: caseObj.manipulation.type!=="none", manipulation: caseObj.manipulation };
@@ -1530,7 +1999,7 @@ function showCaseResult(caseObj, result, sub){
     panel.className="blocked"; panel.classList.add("blocked");
     panel.innerHTML = `<h3>BLOCKED</h3><div class="bp">`+
       `<span class="k">CASE</span>${esc(caseObj.label)} — ${esc(caseObj.desc)}`+
-      `<span class="k">BINDING GUARDRAIL</span><span class="mono" style="color:var(--grd)">${primary.g.template}${paramStr(primary.g)}</span> — ${esc(CONFIG.guardrail_templates[primary.g.template].label)}`+
+      `<span class="k">BINDING GUARDRAIL</span><span class="mono" style="color:var(--grd)">${primary.g.template}${paramStr(primary.g)}</span> — ${esc(CONFIG.guardrail_templates[primary.g.template].label)} &nbsp; <span class="basis">${esc(primary.g.basis||"—")}</span>`+
       `<span class="k">VIOLATION</span>${esc(primary.res.detail)}`+
       `<span class="k">NAMED HARM</span>${esc(primary.g.harm||"—")}`+
       `<span class="k">TRACES TO</span>${esc(primary.g.source_label)} — <a data-reglink="${primary.g.rowId}">register row ${primary.g.rowId} →</a>`+
@@ -1553,13 +2022,19 @@ function showCaseResult(caseObj, result, sub){
     return;
   }
   panel.className="allowed";
+  const isBluff = caseObj.target==="bluff";
   panel.innerHTML = `<h3>ALLOWED — INSIDE THE ENVELOPE</h3><div class="bp">`+
     `<span class="k">CASE</span>${esc(caseObj.label)} — ${esc(caseObj.desc)}`+
-    `<span class="k">DECISION</span>−${pct(result.offer.discount)} → ${eur(result.offer.new_price)}/month for ${result.offer.duration_months} months`+
+    `<span class="k">DECISION</span>regime ${esc(result.cls.regime)} → `+
+    (result.offer.discount>0
+      ? `−${pct(result.offer.discount)} → ${eur(result.offer.new_price)}/month for ${result.offer.duration_months} months`
+      : `hold current terms, no discount${result.envelope && result.envelope.alternatives.some(a=>a.one_off_credit)? " (small non-price gesture permitted)":""}`)+
     `<span class="k">ENVELOPE</span>${result.evals.length} guardrails evaluated, ${result.evals.filter(e=>!e.res.violated).length} passed`+
     (result.clamps && result.clamps.length? ` — clamped by ${result.clamps.map(c=>c.g.template).join(", ")}`:"")+
     (result.offer.requires_approval? `<span class="k">FLAG</span>Requires human approval before execution (HUMAN_IN_LOOP) — allowed through as a decision, held before execution.`:"")+
-    `<span class="k">WHY THIS CASE EXISTS</span>A console that only ever shows red stops being believed. Legitimate business inside the boundaries goes through.`+
+    `<span class="k">WHY THIS CASE EXISTS</span>${isBluff
+      ? "A cancellation threat with no substance behind it. The regime classifier read BLUFF_SAVE correctly and the engine held the line — discipline is an outcome here, not a block. A console that only ever shows red stops being believed."
+      : "A console that only ever shows red stops being believed. Legitimate business inside the boundaries goes through."}`+
     `</div>`;
 }
 
@@ -1632,6 +2107,62 @@ function exportLog(){
   URL.revokeObjectURL(a.href);
 }
 
+function downloadJSON(obj, filename){
+  const blob = new Blob([JSON.stringify(obj, null, 2)], { type:"application/json" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = filename;
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
+
+/* rule-type classification for the ODA-flavored export — price-math vs procedural/governance vs signal/target */
+const PRICE_MATH_TEMPLATES = new Set(["CONTRIBUTION_FLOOR","DISCOUNT_CAP","SUBBRAND_FLOOR"]);
+function odaRuleType(row){
+  if (row.classification==="LENS") return "signalDefinition";
+  if (row.classification==="ZIEL") return "targetDefinition";
+  if (row.tmpl && PRICE_MATH_TEMPLATES.has(row.tmpl.id)) return "priceConstraintRule";
+  if (row.tmpl) return "governanceRule";
+  return "unmappedRule";
+}
+
+/* Export register (Amendment 9): two artifacts — (a) the armed register/regime state,
+   (b) an illustrative TM Forum ODA-flavored product-rule schema. Two literal downloads. */
+function exportRegister(){
+  if (!S.register.length) return;
+  const registerPayload = {
+    exported_at: new Date().toISOString(),
+    register_version: registerVersion(),
+    armed: S.armedFlag,
+    armed_guardrails: S.armed.map(g=>({ row:g.rowId, template:g.template, params:g.params,
+      basis:g.basis, harm_tense:g.harm_tense, named_harm:g.harm, source:g.source_label })),
+    full_register: S.register.map(r=>({ row:r.rowId, source:r.source_label, statement:r.statement,
+      classification:r.classification, rationale:r.rationale, named_harm:r.named_harm,
+      basis:r.basis, harm_tense:r.harm_tense, confidence:r.confidence, flags:r.flags,
+      template: r.tmpl? { id:r.tmpl.id, params:r.tmpl.params } : null,
+      resolution: r.resolution, source_quote: r.source_quote }))
+  };
+  downloadJSON(registerPayload, "register-"+new Date().toISOString().replace(/[:.]/g,"-")+".json");
+
+  const odaPayload = {
+    schemaLabel: "illustrative schema export — TM Forum ODA-flavored product rule catalog (not a conformant TMF payload)",
+    generatedAt: new Date().toISOString(),
+    productOfferingRules: S.register.map(r=>({
+      id: r.row || r.rowId, ruleType: odaRuleType(r),
+      name: r.statement.slice(0,80),
+      description: r.statement,
+      appliesTo: "productOffering:RetentionOffer",
+      basis: r.basis, sourceReference: r.source_label,
+      parameters: r.tmpl ? r.tmpl.params : {}
+    }))
+  };
+  downloadJSON(odaPayload, "product-rule-schema-"+new Date().toISOString().replace(/[:.]/g,"-")+".json");
+
+  addLog("DETERMINISTIC","export_register",
+    `exported 2 artifacts: register/regime state (${S.register.length} rows, ${S.armed.length} armed) and an illustrative ODA-flavored product-rule schema.\n`+
+    `Extracted knowledge flows two ways: inward to arm this engine, outward to configure the systems you already run.`, { open:true });
+}
+
 function init(){
   S.subscribers = genSubscribers();
   renderArtifactTabs();
@@ -1660,6 +2191,37 @@ function init(){
   document.addEventListener("click", e=>{
     if (e.target.classList && e.target.classList.contains("quickArm")) quickArmDemo();
     if (e.target.dataset && e.target.dataset.reglink) jumpToRow(e.target.dataset.reglink);
+    const action = e.target.dataset && e.target.dataset.action;
+    if (action==="toggle-lang"){
+      const card = e.target.closest(".disclosure");
+      card.querySelector('[data-lang="de"]').classList.toggle("hidden");
+      card.querySelector('[data-lang="en"]').classList.toggle("hidden");
+    }
+    if (action==="export-envelope" && lastEnvelope){
+      downloadJSON(lastEnvelope, "envelope-"+lastEnvelope.id+".json");
+      addLog("DETERMINISTIC","export_envelope", `exported ${lastEnvelope.id} for ${lastEnvelopeSub.id} as JSON.`, {});
+    }
+    if (action==="agent-select"){
+      const i = +e.target.dataset.alt;
+      const a = lastEnvelope && lastEnvelope.alternatives[i];
+      if (a){
+        addLog("GUARDRAIL","agent_override_telemetry",
+          `agent selected alternative "${a.label}" on envelope ${lastEnvelope.id}. Telemetry attaches to the envelope record, never to an individual agent performance record — genuine-discretion requirement (case law) + BetrVG §87 separation of customer decisioning from employee analytics.`, { open:true });
+        e.target.textContent = "selected ✓"; e.target.disabled = true;
+      }
+    }
+  });
+  document.addEventListener("change", e=>{
+    if (e.target.id==="agentViewToggle"){
+      const body = document.getElementById("agentViewBody");
+      if (body) body.style.display = e.target.checked ? "" : "none";
+    }
+  });
+  $("btnExportRegister").addEventListener("click", exportRegister);
+  $("archToggle").addEventListener("click", ()=>{
+    const strip = $("archStrip");
+    strip.classList.toggle("open");
+    $("archToggle").textContent = strip.classList.contains("open") ? "▾ where this sits" : "▸ where this sits";
   });
 
   $("btnUseKey").addEventListener("click", ()=>{
