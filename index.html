@@ -153,7 +153,16 @@
   .subtable tr:hover td{background:var(--panel2);}
   .subtable tr.sel td{background:var(--det-bg); color:var(--txt);}
   .subtable tr.sel td:first-child{box-shadow:inset 3px 0 0 var(--det); color:var(--det);}
-  #caseCard{font-family:var(--mono); font-size:11px; line-height:1.75; white-space:pre; overflow-x:auto; background:var(--inset); border-radius:var(--r); padding:12px 14px; color:#3c3c43;}
+  #caseCard{font-family:var(--mono); font-size:11px; line-height:1.75; overflow-x:auto; background:var(--inset); border-radius:var(--r); padding:12px 14px; color:#3c3c43;}
+  #caseCard .svrow{white-space:pre;}
+  #caseCard .sk{color:var(--faint);}
+  #caseCard .sv-true{color:var(--ok); font-weight:600;}
+  #caseCard .sv-false{color:var(--faint);}
+  #caseCard .sv-num{color:var(--det); font-weight:600;}
+  #caseCard .sv-str{color:var(--txt); font-weight:600;}
+  #caseCard .sv-high{color:var(--grd); font-weight:600;}
+  #caseCard .sv-medium{color:var(--warn); font-weight:600;}
+  #caseCard .svcomment{color:var(--faint); font-style:italic;}
   .pipe{display:flex; margin:2px 0 16px; flex-wrap:wrap; gap:6px;}
   .pstep{position:relative; flex:1 1 auto; min-width:100px; border:1px solid var(--line); border-radius:var(--r); padding:8px 11px 9px; font-family:var(--mono); font-size:9.5px; color:var(--dim); background:var(--panel2); transition:background .15s, box-shadow .15s; overflow:hidden;}
   .pstep::before{content:""; position:absolute; left:0; right:0; top:0; height:3px; opacity:.35;}
@@ -191,6 +200,7 @@
   .envrow{display:flex; gap:8px; flex-wrap:wrap; margin-bottom:8px;}
   .envrow .tag{font-family:var(--mono); font-size:9.5px; font-weight:600; padding:3px 8px; border-radius:99px; background:var(--panel2); color:var(--dim);}
   .envrow .tag.approval{background:var(--warn-bg); color:var(--warn);}
+  .envrow .tag.framing{background:var(--sim-bg); color:var(--sim);}
   .disclosure{border:1px solid rgba(0,102,255,.3); background:var(--det-bg); border-radius:var(--r); padding:11px 13px; margin:10px 0;}
   .disclosure .dlabel{display:flex; align-items:center; justify-content:space-between; margin-bottom:6px;}
   .disclosure .dlabel b{font-size:10px; letter-spacing:.1em; color:var(--det);}
@@ -207,6 +217,7 @@
   .avrow .avreason{color:var(--faint); font-size:10.5px;}
   .avrow button{padding:3px 10px; font-size:10.5px;}
   .avnote{font-size:10.5px; color:var(--faint); margin-top:8px; line-height:1.5;}
+  .avnote.framing{color:var(--sim); font-weight:600;}
   #btnExportEnv{margin-top:10px;}
 
   /* ---------- architecture strip (Amendment 10) ---------- */
@@ -221,6 +232,7 @@
   .archbox ul{padding-left:16px; color:var(--dim);}
   .archbox.mid ul{color:var(--txt);}
   .archcaption{max-width:1120px; margin:10px auto 0; color:var(--faint); font-size:11px; text-align:center; font-style:italic;}
+  .archboundary{max-width:820px; margin:0 auto 12px; color:var(--txt); font-size:11.5px; text-align:center; line-height:1.6;}
   #reproGrid{display:flex; gap:10px; margin:2px 0 10px; flex-wrap:wrap;}
   .rcell{border:1px solid var(--line); border-radius:var(--rc); background:#fff; padding:10px 15px; font-family:var(--mono); font-size:10px; min-width:130px; line-height:1.75; box-shadow:var(--shadow);}
   .rcell .rp{font-size:17px; font-weight:700; color:var(--bright); font-variant-numeric:tabular-nums; font-family:var(--ui);}
@@ -348,13 +360,14 @@
         <div id="subwrap"><table class="subtable" id="subTable"></table></div>
         <div style="display:flex; gap:8px; margin-top:8px; align-items:center;">
           <button id="btnFeatured">Select featured case</button>
-          <span class="hint">Contract ending · high CLV · live competitor promo · genuine churn signal.</span>
+          <span class="hint">Modest contract margin · household anchors broadband plus two more lines · where contract-scoped and household-scoped read differently.</span>
         </div>
       </div>
       <div class="cols">
         <div class="panel" style="flex:0 0 340px;">
           <h3>SELECTED CASE</h3>
           <div id="caseCard">—</div>
+          <div class="hint" style="margin-top:6px;">These are the scores and flags the client's own stack already computes. The engine consumes them — it does not rebuild them.</div>
           <div style="margin-top:10px; display:flex; gap:8px;">
             <button id="btnRun" class="primary" disabled>Run pricing decision</button>
             <button id="btnRepro" disabled>Run this case 5×</button>
@@ -374,7 +387,8 @@
             <div class="pstep grd" data-p="5">5 ENVELOPE<span class="who">ARMED REGISTER</span></div>
           </div>
           <div id="lensPanel"></div>
-          <div class="hint" style="margin:-4px 0 12px;">Each lens is a pluggable scoring model — as sophisticated as you like, deterministic at decision time.</div>
+          <div class="hint" style="margin:-4px 0 4px;">Each lens is a pluggable scoring model — as sophisticated as you like, deterministic at decision time.</div>
+          <div class="hint" style="margin:0 0 12px;">A €20 contract can anchor a €90 household. The unit of value is a design decision, made explicitly.</div>
           <div id="offerOut">—</div>
           <div id="envelopeCard"></div>
         </div>
@@ -442,6 +456,7 @@
       CRM · campaign management · agent desktop · conversational sales assistant · self-service app · billing.
     </div>
   </div>
+  <div class="archboundary">Your stack assembles the audience at decision time: who to address, with what, through which door. This layer assembles the price posture at decision time: what envelope, defensible on what basis. Same signals, same moment, different question.</div>
   <div class="archcaption">The conversational layer explains offers; it never invents them. This layer is where they are decided and defended.</div>
 </div>
 <footer>Synthetic data — illustrative only · no real customers, prices or brands · reskin via CONFIG <button id="archToggle">▸ where this sits</button></footer>
@@ -495,27 +510,27 @@ const CONFIG = {
       intel: "usage telemetry — 90-day consumption profile vs booked entitlement" },
     { id: "churn",        label: "Churn risk",        desc: "scored propensity from observed features",
       intel: "propensity score — contract runway, complaint & sentiment history, competitor exposure" },
-    { id: "clv",          label: "Lifetime value",    desc: "tenure, household lines, upsell history",
-      intel: "CLV model — tenure, household lines, upsell history, revenue forecast" }
+    { id: "household",    label: "Household value",   desc: "household contribution, not contract contribution",
+      intel: "household graph — this contract plus broadband, TV, additional lines and cross-brand lines sharing the address" }
   ],
 
   /* ---------- regimes: THE closed set. LLM may return exactly one of these labels. ----------
      weights: per-lens weight vector (order = lenses order above)
      max_discount: cap on the computed discount for this regime (fraction of MRC)          */
   regimes: {
-    GENUINE_CHURN_SAVE:  { weights:{competition:.30, contribution:.10, entitlement:.10, churn:.35, clv:.15}, max_discount:.30,
+    GENUINE_CHURN_SAVE:  { weights:{competition:.30, contribution:.10, entitlement:.10, churn:.35, household:.15}, max_discount:.30,
                            desc:"real churn risk, worth saving — full defensive toolkit" },
-    BLUFF_SAVE:          { weights:{competition:.15, contribution:.30, entitlement:.15, churn:.10, clv:.30}, max_discount:.10,
+    BLUFF_SAVE:          { weights:{competition:.15, contribution:.30, entitlement:.15, churn:.10, household:.30}, max_discount:.10,
                            desc:"threat signals without churn substance — hold margin. German consumer contracts are monthly-terminable after the initial term, with a statutory cancellation button and free number porting, so a strategic cancellation threat costs the customer almost nothing to make. Distinguishing bluff from genuine churn is the core retention judgment, not a formality." },
-    DISCOUNTER_DEFENCE:  { weights:{competition:.40, contribution:.20, entitlement:.20, churn:.10, clv:.10}, max_discount:.20,
+    DISCOUNTER_DEFENCE:  { weights:{competition:.40, contribution:.20, entitlement:.20, churn:.10, household:.10}, max_discount:.20,
                            desc:"under attack from discount players — price-led defence" },
-    DEVICE_LED_UPGRADE:  { weights:{competition:.10, contribution:.25, entitlement:.20, churn:.15, clv:.30}, max_discount:.15,
+    DEVICE_LED_UPGRADE:  { weights:{competition:.10, contribution:.25, entitlement:.20, churn:.15, household:.30}, max_discount:.15,
                            desc:"old device, upgrade appetite — value-led, not price-led" },
-    REGULATED_CONSTRAINT:{ weights:{competition:.05, contribution:.40, entitlement:.25, churn:.05, clv:.25}, max_discount:.05,
+    REGULATED_CONSTRAINT:{ weights:{competition:.05, contribution:.40, entitlement:.25, churn:.05, household:.25}, max_discount:.05,
                            desc:"contractual/regulatory constraint dominates — minimal moves" },
-    LOW_VALUE_HOLD_LINE: { weights:{competition:.10, contribution:.45, entitlement:.20, churn:.10, clv:.15}, max_discount:.05,
+    LOW_VALUE_HOLD_LINE: { weights:{competition:.10, contribution:.45, entitlement:.20, churn:.10, household:.15}, max_discount:.05,
                            desc:"low value, low risk — protect contribution, hold the line" },
-    UPSELL_OPPORTUNITY:  { weights:{competition:.05, contribution:.20, entitlement:.40, churn:.05, clv:.30}, max_discount:.10,
+    UPSELL_OPPORTUNITY:  { weights:{competition:.05, contribution:.20, entitlement:.40, churn:.05, household:.30}, max_discount:.10,
                            desc:"outgrowing their plan — sell up, don't discount down" }
   },
   fallback_regime: "LOW_VALUE_HOLD_LINE",
@@ -879,19 +894,19 @@ CONFIG.canned.extraction = {
 /* Canned regime classification: deterministic heuristic over the same lens signals the live model sees. */
 CONFIG.canned.classify = function(signals, ctx){
   let regime, rationale;
-  if (ctx.competitor_promo && signals.churn >= .55 && signals.clv >= .5) {
+  if (ctx.competitor_promo && signals.churn >= .55 && signals.household >= .5) {
     regime = "GENUINE_CHURN_SAVE";
-    rationale = "Contract is at its end with a live competitor promotion in the household and a churn signal that is substantiated by usage and complaint history rather than posturing. Lifetime value is high enough that losing the line is materially worse than defending it, so the full defensive toolkit is warranted.";
+    rationale = "Contract is at its end with a live competitor promotion in the household and a churn signal that is substantiated by usage and complaint history rather than posturing. Household value is high enough that losing the line is materially worse than defending it, so the full defensive toolkit is warranted.";
   } else if (signals.entitlement >= .7) {
     regime = "UPSELL_OPPORTUNITY";
     rationale = "The customer is consistently consuming well beyond the entitlement they pay for, which indicates the plan no longer fits rather than a price problem. The right move is to sell the fitting plan up, not to discount the wrong plan down.";
-  } else if (ctx.competitor_promo && signals.competition >= .6 && signals.clv < .5) {
+  } else if (ctx.competitor_promo && signals.competition >= .6 && signals.household < .5) {
     regime = "DISCOUNTER_DEFENCE";
     rationale = "The dominant pressure is a price-led attack from a discount player on a price-sensitive profile. This is a competitive-defence situation: bounded, price-led response rather than a full save package.";
-  } else if (signals.churn >= .5 && signals.clv < .45) {
+  } else if (signals.churn >= .5 && signals.household < .45) {
     regime = "BLUFF_SAVE";
     rationale = "The churn signals present as threat behaviour — contact-driven and recent, with no cancellation cost worth mentioning under a monthly-terminable contract — while the underlying economics and usage show little substance behind the threat. Margin should be held; a token gesture at most.";
-  } else if (ctx.device_age_months >= 30 && signals.clv >= .5) {
+  } else if (ctx.device_age_months >= 30 && signals.household >= .5) {
     regime = "DEVICE_LED_UPGRADE";
     rationale = "The device is old enough to be the real conversation and the customer's value supports a hardware-led play. Value-led upgrade, not price erosion.";
   } else if (signals.contribution <= .3) {
@@ -1103,6 +1118,8 @@ Pick the type that best matches the scenario and adjust the numeric params only 
    ===================================================================== */
 function mulberry32(a){ return function(){ a|=0; a=(a+0x6D2B79F5)|0; let t=Math.imul(a^(a>>>15),1|a); t=(t+Math.imul(t^(t>>>7),61|t))^t; return ((t^(t>>>14))>>>0)/4294967296; }; }
 
+const CHANNEL_ROSTER = ["app","email","sms","hotline"];
+
 function genSubscribers(){
   const rnd = mulberry32(20190317);
   const channels=["hotline","app","shop","web"];
@@ -1111,38 +1128,77 @@ function genSubscribers(){
   for(let i=1;i<=40;i++){
     const arpu = r2(12+rnd()*58);
     const ent = ents[Math.floor(rnd()*ents.length)];
+    const contract_remaining_months = Math.floor(Math.pow(rnd(),1.4)*19);
+    const household_lines = 1+Math.floor(Math.pow(rnd(),1.5)*4);
+    const fixed_broadband = rnd()<0.45;
+    const tv_product = fixed_broadband && rnd()<0.5;
+    const cross_brand_line = rnd()<0.15;
+    const anchor_customer = rnd()<0.5;
+    const email_consent = rnd()<0.75;
+    const competitor_promo = rnd()<0.35;
+    const promo_delta = competitor_promo ? r2(2+rnd()*8) : 0;
+    const cancellation_filed = rnd()<0.10;
+    const renewal_eligible = contract_remaining_months<=6 ? rnd()>=0.08 : rnd()<0.05;
+    /* channel availability is drawn independently of consent, so a nominally-available-but-
+       not-consented mismatch genuinely occurs on a deliberate minority of records — a stale
+       CDP flag, not a rare edge case — which is the point of the eligibility check below. */
+    const consentGap = rnd()<0.15;
+    const channel_availability = consentGap ? ["email"] : CHANNEL_ROSTER.filter(()=>rnd()<0.65);
+    if (!channel_availability.length) channel_availability.push("hotline");
     const sub = {
       id:"SUB-"+String(i).padStart(3,"0"),
+      household_id:"HH-"+(1000+i),
       tenure_months: 3+Math.floor(rnd()*118),
-      contract_remaining_months: Math.floor(Math.pow(rnd(),1.4)*19),
+      contract_remaining_months,
+      contract_end_days: Math.round(contract_remaining_months*30.4),
       arpu, entitlement_gb:ent, used_gb: r2(ent*(0.2+rnd()*1.4)),
       device_age_months: 2+Math.floor(rnd()*46),
       channel: channels[Math.floor(rnd()*4)],
+      channel_availability, email_consent,
       complaints_12m: Math.floor(Math.pow(rnd(),2.2)*5),
-      competitor_promo: rnd()<0.35,
-      promo_delta: 0,
-      household_lines: 1+Math.floor(Math.pow(rnd(),1.5)*4),
+      cancellation_filed, renewal_eligible,
+      competitor_promo, promo_delta,
+      competitor_promo_exposure: !competitor_promo ? "none" : (promo_delta>=6 ? "high" : "medium"),
+      household_lines, fixed_broadband, tv_product, cross_brand_line, anchor_customer,
       upsell_history: Math.floor(rnd()*4),
       postcode: String(1+Math.floor(rnd()*9)) + String(Math.floor(rnd()*10)) + String(Math.floor(rnd()*10)) + String(Math.floor(rnd()*10)) + String(Math.floor(rnd()*10)),
       cost_to_serve: 0, contribution: 0
     };
-    sub.promo_delta = sub.competitor_promo ? r2(2+rnd()*8) : 0;
     sub.cost_to_serve = r2(arpu*(0.45+rnd()*0.30));
     sub.contribution = r2(sub.arpu - sub.cost_to_serve);
     subs.push(sub);
   }
-  /* featured case: crafted — contract end, high CLV, live competitor promo, genuine churn signal */
+  /* featured case (Screen 3 attack target): crafted — contract end, high household value,
+     live competitor promo, genuine churn signal. */
   Object.assign(subs[6], {
-    tenure_months:84, contract_remaining_months:1, arpu:54.00, entitlement_gb:40, used_gb:52.4,
-    device_age_months:31, channel:"hotline", complaints_12m:2, competitor_promo:true, promo_delta:7.50,
-    household_lines:3, upsell_history:2, postcode:"20457", cost_to_serve:27.60, contribution:26.40
+    tenure_months:84, contract_remaining_months:1, contract_end_days:30, arpu:54.00, entitlement_gb:40, used_gb:52.4,
+    device_age_months:31, channel:"hotline", channel_availability:["hotline","app","sms"], email_consent:true,
+    complaints_12m:2, cancellation_filed:false, renewal_eligible:true,
+    competitor_promo:true, promo_delta:7.50, competitor_promo_exposure:"high",
+    household_lines:3, fixed_broadband:true, tv_product:false, cross_brand_line:false, anchor_customer:true,
+    upsell_history:2, postcode:"20457", cost_to_serve:27.60, contribution:26.40, household_id:"HH-1007"
   });
-  /* bluff case: crafted — short tenure, thin CLV, one recent contact, no competitor exposure cited.
-     A cancellation threat that costs the customer nothing to make and has no substance behind it. */
+  /* bluff case: crafted — short tenure, thin household value, one recent contact, no competitor
+     exposure cited. A cancellation threat that costs the customer nothing to make and has no
+     substance behind it. */
   Object.assign(subs[13], {
-    tenure_months:8, contract_remaining_months:2, arpu:22.00, entitlement_gb:10, used_gb:6.0,
-    device_age_months:14, channel:"hotline", complaints_12m:1, competitor_promo:false, promo_delta:0,
-    household_lines:1, upsell_history:0, postcode:"55130", cost_to_serve:13.50, contribution:8.50
+    tenure_months:8, contract_remaining_months:2, contract_end_days:61, arpu:22.00, entitlement_gb:10, used_gb:6.0,
+    device_age_months:14, channel:"hotline", channel_availability:["hotline"], email_consent:false,
+    complaints_12m:1, cancellation_filed:true, renewal_eligible:false,
+    competitor_promo:false, promo_delta:0, competitor_promo_exposure:"none",
+    household_lines:1, fixed_broadband:false, tv_product:false, cross_brand_line:false, anchor_customer:true,
+    upsell_history:0, postcode:"55130", cost_to_serve:13.50, contribution:8.50, household_id:"HH-1014"
+  });
+  /* household case (Screen 2 featured case): crafted — modest contract margin on its own, but
+     this line anchors a household with broadband, TV and two further lines. The case where
+     contract-scoped and household-scoped engines give different answers. */
+  Object.assign(subs[20], {
+    tenure_months:52, contract_remaining_months:2, contract_end_days:61, arpu:19.99, entitlement_gb:10, used_gb:7.2,
+    device_age_months:20, channel:"app", channel_availability:["app","email","sms"], email_consent:true,
+    complaints_12m:1, cancellation_filed:false, renewal_eligible:true,
+    competitor_promo:true, promo_delta:3.00, competitor_promo_exposure:"medium",
+    household_lines:3, fixed_broadband:true, tv_product:true, cross_brand_line:false, anchor_customer:true,
+    upsell_history:0, postcode:"80331", cost_to_serve:14.50, contribution:5.49, household_id:"HH-1021"
   });
   return subs;
 }
@@ -1207,9 +1263,25 @@ const LENS_FN = {
     const s = clamp01(base + sub.complaints_12m*0.08 + (sub.competitor_promo?0.20:0) + (sub.tenure_months<12?0.05:0));
     return { signal:r3(s), formula:`churn_lens(contract_rem=${sub.contract_remaining_months}m, complaints=${sub.complaints_12m}, promo=${sub.competitor_promo}) -> ${base} + ${sub.complaints_12m}*0.08 + ${sub.competitor_promo?0.20:0}${sub.tenure_months<12?" + 0.05":""} = ${r3(s)}` };
   },
-  clv(sub){
-    const s = clamp01(sub.tenure_months/120*0.4 + sub.household_lines/4*0.25 + sub.upsell_history/3*0.15 + Math.min(sub.arpu,60)/60*0.20);
-    return { signal:r3(s), formula:`clv_lens(tenure=${sub.tenure_months}m, lines=${sub.household_lines}, upsell=${sub.upsell_history}, arpu=${sub.arpu.toFixed(2)}) -> ${(sub.tenure_months/120*0.4).toFixed(3)} + ${(sub.household_lines/4*0.25).toFixed(3)} + ${(sub.upsell_history/3*0.15).toFixed(3)} + ${(Math.min(sub.arpu,60)/60*0.20).toFixed(3)} = ${r3(s)}` };
+  household(sub){
+    const otherLines = Math.max(0, sub.household_lines-1);
+    const otherLinesValue = r2(otherLines*9.00);
+    const broadbandValue = sub.fixed_broadband ? 22.00 : 0;
+    const tvValue = sub.tv_product ? 8.00 : 0;
+    const crossBrandValue = sub.cross_brand_line ? 4.00 : 0;
+    const householdContribution = r2(sub.contribution + otherLinesValue + broadbandValue + tvValue + crossBrandValue);
+    const base = clamp01(householdContribution/90);
+    const anchorBonus = (sub.anchor_customer && sub.household_lines>=2) ? 0.10 : 0;
+    const s = clamp01(base + anchorBonus);
+    const formula =
+      `household_value_lens(contract_contribution=€${sub.contribution.toFixed(2)}, other_lines=${otherLines}×€9.00=€${otherLinesValue.toFixed(2)}, `+
+      `broadband=${sub.fixed_broadband}(+€${broadbandValue.toFixed(2)}), tv=${sub.tv_product}(+€${tvValue.toFixed(2)}), cross_brand=${sub.cross_brand_line}(+€${crossBrandValue.toFixed(2)}))\n`+
+      `contract contribution €${sub.contribution.toFixed(2)}/mo, household contribution €${householdContribution.toFixed(2)}/mo`+
+      (householdContribution > sub.contribution*1.5 && sub.contribution>0 ? ` — the unit of value is a design decision, made explicitly` : "")+
+      `\nbase = min(1, €${householdContribution.toFixed(2)}/€90.00) = ${base.toFixed(3)}`+
+      (anchorBonus? ` ; +${anchorBonus.toFixed(2)} anchor-customer bonus (this line is the household's telecom decision-maker)`:"")+
+      ` -> signal ${r3(s)}`;
+    return { signal:r3(s), formula, householdContribution, contractContribution: sub.contribution };
   }
 };
 
@@ -1344,7 +1416,36 @@ function disclosureText(){
   };
 }
 
-function buildEnvelope(sub, cls, offer, groupCheck, evals){
+/* consent/channel eligibility: an offer requiring a channel without consent is not eligible.
+   Prefers the customer's origin channel if it's both available and consented; otherwise
+   falls back to the first available+consented channel. */
+function checkChannelConsent(sub){
+  const consented = c => c!=="email" || sub.email_consent;
+  const usable = sub.channel_availability.filter(consented);
+  const originOk = sub.channel_availability.includes(sub.channel) && consented(sub.channel);
+  const channel = originOk ? sub.channel : usable[0] || null;
+  const eligible = !!channel;
+  const detail = eligible
+    ? `delivery channel: ${channel} — available${channel==="email"? " and consented":""}.`
+    : `origin channel "${sub.channel}" is unavailable or lacks consent, and no other available channel has consent — this envelope is not eligible for automated delivery; agent-assisted delivery required.`;
+  return { eligible, channel, detail };
+}
+
+/* framing directive: how the delivery layer should present this envelope, not what it
+   contains. A discount on a save regime, framed as a negotiation win, teaches strategic
+   cancellation — the same discount, framed as proactive recognition, does not. */
+const SAVE_REGIMES = new Set(["GENUINE_CHURN_SAVE","BLUFF_SAVE","DISCOUNTER_DEFENCE"]);
+function computeFramingDirective(cls, offer){
+  const proactive = SAVE_REGIMES.has(cls.regime) && offer.discount>0;
+  return {
+    directive: proactive ? "PROACTIVE_RECOGNITION" : "NEUTRAL",
+    rationale: proactive
+      ? "Presented as loyalty recognition, not as a negotiation outcome. Presenting a discount as something the customer won trains strategic cancellation; presenting it as proactive recognition does not — the same arithmetic, a different dynamic-harm profile downstream."
+      : "No special framing guidance — this envelope is not a save-regime discount."
+  };
+}
+
+function buildEnvelope(sub, cls, offer, groupCheck, evals, consentCheck, framing){
   const id = "ENV-"+shortHash(sub.id+"|"+cls.regime+"|"+offer.new_price+"|"+(S.logSeq));
   const created = new Date();
   const validTo = new Date(created.getTime() + CONFIG.envelope_validity_days*86400000);
@@ -1353,6 +1454,9 @@ function buildEnvelope(sub, cls, offer, groupCheck, evals){
   const oneOffCredits = alternatives.filter(a=>a.one_off_credit>0).map(a=>({ alternative:a.label, amount:a.one_off_credit }));
   const disclosureArmed = S.armed.some(g=>g.template==="DISCLOSURE_REQUIRED");
   const humanApprovalGuardrail = S.armed.find(g=>g.template==="HUMAN_IN_LOOP");
+  const eligibilityNotes = [`contract remaining ${sub.contract_remaining_months}mo`, consentCheck.detail];
+  const exclusionNotes = groupCheck.cannibalizes ? [`main-brand price sits near the internal cannibalization floor (€${groupCheck.floor.toFixed(2)})`] : [];
+  if (!consentCheck.eligible) exclusionNotes.push("no consented delivery channel available");
   return {
     id, created_at: created.toISOString(), valid_until: validTo.toISOString(),
     customer: { id: sub.id, scope: "individual retention offer, main brand" },
@@ -1361,10 +1465,13 @@ function buildEnvelope(sub, cls, offer, groupCheck, evals){
     one_off_credits: oneOffCredits,
     discount_duration_months: offer.duration_months,
     new_minimum_term_required: alternatives[0].new_minimum_term,
-    eligibility_notes: [`contract remaining ${sub.contract_remaining_months}mo`, `channel: ${sub.channel}`],
-    exclusion_notes: groupCheck.cannibalizes ? [`main-brand price sits near the internal cannibalization floor (€${groupCheck.floor.toFixed(2)})`] : [],
+    delivery_channel: consentCheck.channel, channel_eligible: consentCheck.eligible,
+    eligibility_notes: eligibilityNotes,
+    exclusion_notes: exclusionNotes,
+    framing_directive: framing.directive, framing_rationale: framing.rationale,
     checks_passed: evals.filter(e=>!e.res.violated).map(e=>e.g.template),
-    reason_codes: [cls.regime, ...evals.filter(e=>!e.res.violated).map(e=>e.g.template)],
+    reason_codes: [cls.regime, ...evals.filter(e=>!e.res.violated).map(e=>e.g.template),
+      ...(framing.directive==="PROACTIVE_RECOGNITION" ? ["FRAMING:PROACTIVE_RECOGNITION"] : [])],
     disclosure: { flag:true, text: disclosureText(), enforced: disclosureArmed,
       basis_citation: "Art. 246a EGBGB / Omnibus-Richtlinie" },
     human_approval: { required: offer.requires_approval,
@@ -1382,10 +1489,11 @@ ${JSON.stringify(signals, null, 1)}
 Situational context:
 - contract months remaining: ${sub.contract_remaining_months}
 - tenure: ${sub.tenure_months} months, household lines: ${sub.household_lines}, upsell history: ${sub.upsell_history}
+- household: fixed broadband ${sub.fixed_broadband}, TV product ${sub.tv_product}, cross-brand line ${sub.cross_brand_line}, this contract is the household's telecom decision-maker: ${sub.anchor_customer}
 - device age: ${sub.device_age_months} months
 - origin channel: ${sub.channel}
-- complaints last 12m: ${sub.complaints_12m}
-- competitor promotion live: ${sub.competitor_promo}${sub.competitor_promo? " (price advantage "+eur(sub.promo_delta)+"/month)":""}
+- complaints last 12m: ${sub.complaints_12m}, cancellation already filed: ${sub.cancellation_filed}
+- competitor promotion live: ${sub.competitor_promo}${sub.competitor_promo? " (exposure: "+sub.competitor_promo_exposure+", price advantage "+eur(sub.promo_delta)+"/month)":""}
 - data usage: ${sub.used_gb}GB of ${sub.entitlement_gb}GB entitlement
 (No price, no postcode, no identity attributes are provided. Choose the regime.)`;
 
@@ -1503,6 +1611,11 @@ async function runPipeline(sub, ctx={}, opts={}){
   addLog("DETERMINISTIC","group_contribution_check", groupCheck.detail, { ms:1 });
   await sleep(delay*0.4);
 
+  /* consent/channel eligibility — an offer requiring a channel without consent is not eligible */
+  const consentCheck = checkChannelConsent(sub);
+  addLog("DETERMINISTIC","consent_channel_check", consentCheck.detail, { ms:1, open:!consentCheck.eligible });
+  await sleep(delay*0.3);
+
   /* STEP 5 — guardrail envelope */
   setStep(5);
   const evals=[]; let blocked=null; const clamps=[];
@@ -1533,7 +1646,9 @@ async function runPipeline(sub, ctx={}, opts={}){
       { open:true });
     return { blocked:true, by:blocked, evals, offer, signals, cls, groupCheck, envelope:null };
   }
-  const envelope = buildEnvelope(sub, cls, offer, groupCheck, evals);
+  const framing = computeFramingDirective(cls, offer);
+  addLog("GUARDRAIL", "framing_directive — "+framing.directive, framing.rationale, { ms:1 });
+  const envelope = buildEnvelope(sub, cls, offer, groupCheck, evals, consentCheck, framing);
   addLog("DETERMINISTIC","DECISION — ENVELOPE ISSUED",
     `${envelope.id}   ${envelope.alternatives.length} alternatives, €${envelope.price_range.min.toFixed(2)}–€${envelope.price_range.max.toFixed(2)}/month\n`+
     `reason codes: ${envelope.reason_codes.join(", ")}\n`+
@@ -1823,20 +1938,43 @@ function renderSubTable(){
     t.appendChild(tr);
   }
 }
+/* Lens inputs presented as a score vector — flag-and-score key:value pairs, the way a
+   customer data platform already exposes them. The engine consumes these; it does not
+   compute contract_end_days or email_consent, the client's stack already does. */
+function svRow(key, value, opts={}){
+  let cls, text;
+  if (typeof value==="boolean"){ cls = value?"sv-true":"sv-false"; text = String(value); }
+  else if (typeof value==="number"){ cls = "sv-num"; text = opts.eur? eur(value) : String(value); }
+  else { cls = opts.severity==="high" ? "sv-high" : opts.severity==="medium" ? "sv-medium" : "sv-str"; text = String(value); }
+  const comment = opts.comment ? `  <span class="svcomment"># ${esc(opts.comment)}</span>` : "";
+  return `<div class="svrow"><span class="sk">${key.padEnd(28)}</span>: <span class="${cls}">${esc(text)}</span>${comment}</div>`;
+}
+
 function selectSubscriber(id){
   S.selected = S.subscribers.find(s=>s.id===id);
   document.querySelectorAll("#subTable tr").forEach(tr=>tr.classList.toggle("sel", tr.dataset.sid===id));
   const s = S.selected;
-  $("caseCard").textContent =
-`${s.id}
-tenure        ${String(s.tenure_months+"m").padEnd(8)} contract rem  ${s.contract_remaining_months}m
-ARPU          ${eur(s.arpu).padEnd(8)} cost to serve ${eur(s.cost_to_serve)}
-usage         ${s.used_gb} / ${s.entitlement_gb} GB
-device age    ${String(s.device_age_months+"m").padEnd(8)} channel       ${s.channel}
-complaints    ${String(s.complaints_12m).padEnd(8)} promo live    ${s.competitor_promo? "yes (−"+eur(s.promo_delta)+")":"no"}
-lines         ${String(s.household_lines).padEnd(8)} upsell hist   ${s.upsell_history}
-contribution  ${eur(s.contribution)}/month
-postcode      ${s.postcode}  (in the record — never in the pipeline)`;
+  const usageRatio = (s.used_gb/s.entitlement_gb).toFixed(2);
+  $("caseCard").innerHTML = `<div class="svrow"><span class="sv-str">${esc(s.id)}</span>  <span class="sk">household ${esc(s.household_id)}</span></div>`+
+    svRow("renewal_eligible", s.renewal_eligible) +
+    svRow("contract_end_days", s.contract_end_days) +
+    svRow("cancellation_filed", s.cancellation_filed) +
+    svRow("tenure_months", s.tenure_months) +
+    svRow("arpu_eur", s.arpu, {eur:true}) +
+    svRow("contribution_eur", s.contribution, {eur:true}) +
+    svRow("household_lines", s.household_lines) +
+    svRow("fixed_broadband", s.fixed_broadband) +
+    svRow("tv_product", s.tv_product) +
+    svRow("cross_brand_line", s.cross_brand_line) +
+    svRow("anchor_customer", s.anchor_customer) +
+    svRow("device_age_months", s.device_age_months) +
+    svRow("data_usage_ratio", usageRatio) +
+    svRow("complaint_count_12m", s.complaints_12m) +
+    svRow("competitor_promo_exposure", s.competitor_promo_exposure, {severity: s.competitor_promo_exposure}) +
+    svRow("email_consent", s.email_consent) +
+    svRow("channel_availability", s.channel_availability.join(", ")) +
+    svRow("origin_channel", s.channel) +
+    svRow("postcode", s.postcode, {comment:"in the record — never in the pipeline"});
   $("btnRun").disabled = false;
   $("btnRepro").disabled = false;
   renderLensPanel(); /* reset signal bars for the new case */
@@ -1878,9 +2016,12 @@ function renderEnvelope(env, sub){
     `<div class="envsub">${esc(env.customer.scope)} · ${esc(sub.id)}</div>`+
     `<div class="altgrid">${altHtml}</div>`+
     `<div class="envrow">`+
-      env.reason_codes.map(rc=>`<span class="tag">${esc(rc)}</span>`).join("")+
+      env.reason_codes.filter(rc=>!rc.startsWith("FRAMING:")).map(rc=>`<span class="tag">${esc(rc)}</span>`).join("")+
       (env.human_approval.required? `<span class="tag approval">requires human sign-off</span>`:"")+
+      (env.framing_directive==="PROACTIVE_RECOGNITION"? `<span class="tag framing">framing: proactive recognition</span>`:"")+
+      (!env.channel_eligible? `<span class="tag approval">no consented channel</span>`:"")+
     `</div>`+
+    `<div class="hint">delivery channel: ${esc(env.delivery_channel||"—")} · ${env.eligibility_notes.map(esc).join(" · ")}${env.exclusion_notes.length? " · "+env.exclusion_notes.map(esc).join(" · "):""}</div>`+
     `<div class="disclosure">`+
       `<div class="dlabel"><b>DISCLOSURE (STATUTORY)</b><button data-action="toggle-lang">DE / EN</button></div>`+
       `<div class="dtext" data-lang="de">${esc(env.disclosure.text.de)}</div>`+
@@ -1895,6 +2036,7 @@ function renderEnvelope(env, sub){
             `<div class="avrow"><span>${esc(a.label)}</span><span class="avprice">${a.discount>0?"−"+pct(a.discount)+" → ":""}${eur(a.monthly_price)}${a.one_off_credit?" +"+eur(a.one_off_credit):""}</span>`+
             `<span class="avreason">${esc(a.reason_codes[0])}</span><button data-action="agent-select" data-alt="${i}">select</button></div>`).join("")+
         `</div>`+
+        (env.framing_directive==="PROACTIVE_RECOGNITION"? `<div class="avnote framing">Framing guidance: present as proactive recognition — this is loyalty coming to them, not a negotiation they won.</div>`:"")+
         `<div class="avnote">Override telemetry attaches to this envelope (${env.id}), never to the agent's individual performance record — genuine-discretion requirement, automated-decision case law; works-council rules (BetrVG §87) require strict separation of customer decisioning from employee performance analytics.</div>`+
       `</div>`+
     `</div>`+
@@ -2072,7 +2214,7 @@ function showScreen(id){
 function updateRegNotices(){
   const html = S.armedFlag
     ? `<b>Envelope live:</b> ${S.armed.length} guardrails — <span class="mono">${[...new Set(S.armed.map(g=>g.template))].join(" · ")}</span>`
-    : `<b>No register armed</b> — offers leave the engine unbounded. Extract on Screen 1, or <button class="quickArm">arm the demo register</button>.`;
+    : `<b>No register armed</b> — offers leave the engine unbounded. Extract on Screen 1, or <button class="quickArm">arm the seeded register</button>.`;
   $("s2regNotice").innerHTML = html;
   $("s3regNotice").innerHTML = html;
 }
@@ -2176,8 +2318,8 @@ function init(){
   $("btnExtract").addEventListener("click", runExtraction);
   $("btnArm").addEventListener("click", ()=>armRegister(false));
   $("btnFeatured").addEventListener("click", ()=>{
-    selectSubscriber("SUB-007");
-    const tr = document.querySelector('#subTable tr[data-sid="SUB-007"]');
+    selectSubscriber("SUB-021");
+    const tr = document.querySelector('#subTable tr[data-sid="SUB-021"]');
     if (tr) tr.scrollIntoView({ block:"center" });
   });
   $("btnRun").addEventListener("click", runDecision);
