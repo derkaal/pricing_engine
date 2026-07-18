@@ -1,0 +1,1690 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pricing Decision Engine — Demo Instrument</title>
+<style>
+  :root{
+    /* brand-blue accent on light grey, white cards — swap --det to retheme */
+    --bg:#f2f3f6; --rail:#ffffff; --panel:#ffffff; --panel2:#f5f6f8; --inset:#f6f7f9;
+    --line:#e7e9ee; --line2:#d9dce3;
+    --txt:#1d1d1f; --dim:#6e6e73; --faint:#9a9aa0; --bright:#000000;
+    --det:#0066ff; --llm:#c47600; --grd:#e0281e; --ok:#1f9d4d; --warn:#9c7d0a; --sim:#8b44c9;
+    --det-bg:rgba(0,102,255,.09); --llm-bg:rgba(255,149,0,.14); --grd-bg:rgba(224,40,30,.09);
+    --ok-bg:rgba(52,199,89,.13); --warn-bg:rgba(255,204,0,.18); --sim-bg:rgba(175,82,222,.11);
+    --shadow:0 1px 2px rgba(16,24,40,.05), 0 2px 6px rgba(16,24,40,.05);
+    --shadow2:0 12px 40px rgba(16,24,40,.16);
+    --mono:ui-monospace,'Cascadia Mono','SF Mono',Consolas,'Courier New',monospace;
+    --ui:-apple-system,'SF Pro Text','Segoe UI',system-ui,Arial,sans-serif;
+    --r:8px; --rc:12px;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  html,body{height:100%;}
+  body{background:var(--bg); color:var(--txt); font-family:var(--ui); font-size:13px; line-height:1.5; display:flex; flex-direction:column; overflow:hidden; -webkit-font-smoothing:antialiased;}
+  ::selection{background:rgba(0,102,255,.18);}
+  code,.mono{font-family:var(--mono);}
+  ::-webkit-scrollbar{width:9px;height:9px;}
+  ::-webkit-scrollbar-thumb{background:#cfd3da; border-radius:5px; border:2px solid transparent; background-clip:content-box;}
+  ::-webkit-scrollbar-thumb:hover{background:#b8bdc6; background-clip:content-box; border:2px solid transparent;}
+  ::-webkit-scrollbar-track{background:transparent;}
+
+  button{font-family:var(--ui); font-size:12px; font-weight:590; background:#fff; color:var(--txt); border:1px solid var(--line2); border-radius:var(--r); padding:6px 14px; cursor:pointer; box-shadow:0 1px 1px rgba(16,24,40,.04); transition:background .12s, border-color .12s, box-shadow .12s;}
+  button:hover{background:var(--panel2); border-color:#c8ccd4;}
+  button:disabled{opacity:.4; cursor:not-allowed;}
+  button.primary{background:var(--det); border-color:var(--det); color:#fff;}
+  button.primary:hover{background:#0057d8; border-color:#0057d8;}
+  button.danger{background:var(--grd); border-color:var(--grd); color:#fff;}
+  button.danger:hover{background:#c81f16; border-color:#c81f16;}
+  button:focus-visible{outline:3px solid rgba(0,102,255,.35); outline-offset:1px;}
+  textarea,input[type=text],input[type=password]{background:#fff; color:var(--txt); border:1px solid var(--line2); border-radius:var(--r); font-family:var(--mono); font-size:11.5px; padding:9px 11px;}
+  textarea:focus,input:focus{outline:none; border-color:var(--det); box-shadow:0 0 0 3px rgba(0,102,255,.14);}
+  input[type=checkbox]{accent-color:var(--det); width:14px; height:14px;}
+
+  /* ---------- header ---------- */
+  header{display:flex; align-items:stretch; gap:22px; padding:0 20px; border-bottom:1px solid var(--line); background:var(--rail); flex:0 0 auto; height:56px;}
+  .brand{display:flex; align-items:center; gap:11px; white-space:nowrap;}
+  .mark{display:grid; grid-template-columns:7px 7px; gap:2px; flex:0 0 auto;}
+  .mark i{width:7px; height:7px; border-radius:50%; display:block;}
+  .brand .bt{display:flex; flex-direction:column; gap:2px;}
+  .brand .t1{font-weight:700; letter-spacing:.02em; font-size:13.5px; color:var(--bright); line-height:1;}
+  .brand .t2{font-size:8.5px; letter-spacing:.22em; color:var(--faint); font-weight:600; line-height:1;}
+  nav{display:flex; align-self:center; background:#eceef2; border-radius:9px; padding:2px; gap:2px;}
+  nav button{border:0; border-radius:7px; background:transparent; box-shadow:none; color:var(--dim); padding:6px 14px; font-size:11.5px; font-weight:590;}
+  nav button:hover{color:var(--txt); background:rgba(255,255,255,.6);}
+  nav button.active{background:#fff; color:var(--bright); box-shadow:0 1px 3px rgba(16,24,40,.12);}
+  .meters{margin-left:auto; display:flex; align-items:center;}
+  .stat{display:flex; flex-direction:column; justify-content:center; gap:3px; padding:0 18px; border-left:1px solid var(--line); height:100%;}
+  .stat .k{font-size:8px; letter-spacing:.16em; color:var(--faint); font-weight:650;}
+  .stat .val{font-family:var(--mono); font-size:11.5px; color:var(--txt); font-variant-numeric:tabular-nums; white-space:nowrap;}
+  #regBadge.armed .val{color:var(--grd); font-weight:600;}
+  #capMeter.hot .val{color:var(--warn);}
+  #logToggle{align-self:center; margin-left:16px;}
+
+  /* ---------- layout ---------- */
+  main{flex:1 1 auto; display:flex; min-height:0;}
+  #screens{flex:1 1 auto; overflow-y:auto; padding:24px 28px 56px; min-width:0;}
+  section.screen{max-width:1120px;}
+  section.screen>h2{font-size:20px; letter-spacing:-.01em; color:var(--bright); font-weight:700; margin-bottom:4px;}
+  section.screen>.lede{color:var(--dim); margin-bottom:20px; max-width:760px; line-height:1.55; font-size:13.5px;}
+  .panel{background:var(--panel); border:1px solid var(--line); border-radius:var(--rc); padding:16px 18px; box-shadow:var(--shadow);}
+  .panel h3{font-size:9.5px; letter-spacing:.16em; color:var(--faint); font-weight:650; margin:0 0 12px;}
+  .notice{border:1px solid var(--line); border-radius:var(--rc); background:var(--panel); padding:11px 16px; color:var(--dim); margin-bottom:16px; line-height:1.55; font-size:12.5px; box-shadow:var(--shadow);}
+  .notice b{color:var(--txt); font-weight:600;}
+  .notice button{margin:0 2px; padding:3px 10px; font-size:11px;}
+  .hint{color:var(--faint); font-size:11.5px; margin-top:6px; line-height:1.5;}
+
+  /* ---------- log rail ---------- */
+  #logRail{flex:0 0 400px; border-left:1px solid var(--line); background:#f7f8fa; display:flex; flex-direction:column; min-height:0;}
+  #logRail .logHead{display:flex; align-items:center; gap:6px; padding:12px 14px; border-bottom:1px solid var(--line); flex:0 0 auto; background:var(--rail);}
+  #logRail .logHead .t{font-size:10px; letter-spacing:.16em; color:var(--bright); font-weight:700; margin-right:auto;}
+  #logRail .logHead button{padding:4px 10px; font-size:10.5px;}
+  #logRail .legend{display:flex; gap:14px; padding:9px 14px; border-bottom:1px solid var(--line); font-family:var(--mono); font-size:9px; color:var(--dim); flex:0 0 auto; background:var(--rail);}
+  .lg{display:inline-flex; align-items:center; gap:6px;}
+  .lg i{width:7px; height:7px; display:inline-block; border-radius:50%;}
+  #logEntries{flex:1 1 auto; overflow-y:auto; padding:12px; font-family:var(--mono); font-size:10.5px;}
+  .entry{border:1px solid var(--line); border-left-width:3px; border-radius:var(--r); margin-bottom:7px; background:#fff; overflow:hidden; box-shadow:0 1px 2px rgba(16,24,40,.04);}
+  .entry.DETERMINISTIC{border-left-color:var(--det);}
+  .entry.LLM{border-left-color:#ff9500;}
+  .entry.GUARDRAIL{border-left-color:var(--grd);}
+  .entry .ehead{display:flex; gap:7px; padding:7px 10px; cursor:pointer; align-items:baseline; user-select:none;}
+  .entry .ehead:hover{background:var(--panel2);}
+  .entry .etype{font-size:8px; font-weight:700; letter-spacing:.09em; padding:2px 6px; border-radius:4px; flex:0 0 auto;}
+  .entry.DETERMINISTIC .etype{color:var(--det); background:var(--det-bg);}
+  .entry.LLM .etype{color:var(--llm); background:var(--llm-bg);}
+  .entry.GUARDRAIL .etype{color:var(--grd); background:var(--grd-bg);}
+  .entry .estep{color:var(--txt); flex:1 1 auto; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
+  .entry.open .estep{white-space:normal; color:var(--bright); font-weight:600;}
+  .entry .ets,.entry .ems{color:var(--faint); font-size:9px; font-variant-numeric:tabular-nums; flex:0 0 auto;}
+  .entry .ebody{border-top:1px solid var(--line); background:var(--inset); padding:9px 11px; white-space:pre-wrap; word-break:break-word; color:#3c3c43; display:none; line-height:1.6; font-size:10.5px;}
+  .entry.open .ebody{display:block;}
+  .entry .fb, .fb{color:var(--warn); background:var(--warn-bg); font-size:8px; font-weight:700; padding:2px 6px; border-radius:4px; letter-spacing:.07em; border:0; font-family:var(--mono);}
+  .entry .sim{color:var(--sim); background:var(--sim-bg); font-size:8px; font-weight:700; padding:2px 6px; border-radius:4px; letter-spacing:.07em;}
+
+  /* ---------- screen 1 ---------- */
+  #screen1 .cols{display:flex; gap:16px; align-items:flex-start;}
+  #screen1 .left{flex:0 0 44%; min-width:340px;}
+  #screen1 .right{flex:1 1 auto; min-width:0;}
+  .atabs{display:flex; gap:6px; margin-bottom:12px; flex-wrap:wrap;}
+  .atabs button{background:var(--panel2); border-color:transparent; box-shadow:none; color:var(--dim); font-weight:500; font-size:11.5px; padding:5px 12px; border-radius:99px;}
+  .atabs button:hover{color:var(--txt); background:#eceef2;}
+  .atabs button.active{background:var(--llm-bg); color:var(--llm); font-weight:600;}
+  #artifactText{width:100%; height:340px; resize:vertical; line-height:1.6; background:var(--inset);}
+  #screen1 .right.panel{overflow-x:auto;}
+  .regtable{width:100%; min-width:620px; border-collapse:collapse; font-size:12px;}
+  .regtable td:nth-child(2){min-width:230px; width:40%;}
+  .regtable th{font-size:8.5px; letter-spacing:.14em; color:var(--faint); text-align:left; padding:6px 8px; border-bottom:1px solid var(--line2); font-weight:650;}
+  .regtable td{padding:9px 8px; border-bottom:1px solid var(--line); vertical-align:top; line-height:1.5;}
+  .regtable tbody tr:not(.detailrow){cursor:pointer;}
+  .regtable tbody tr:not(.detailrow):hover td{background:var(--panel2);}
+  .regtable tr.hl td{background:var(--grd-bg) !important;}
+  .cls{font-family:var(--mono); font-size:9.5px; font-weight:700; padding:2px 8px; border-radius:99px; white-space:nowrap; letter-spacing:.04em;}
+  .cls.LENS{color:var(--det); background:var(--det-bg);}
+  .cls.ZIEL{color:var(--ok); background:var(--ok-bg);}
+  .cls.GUARDRAIL{color:var(--grd); background:var(--grd-bg);}
+  .fpill{display:inline-block; font-family:var(--mono); font-size:8.5px; font-weight:650; color:var(--warn); background:var(--warn-bg); border-radius:4px; padding:2px 6px; margin:1px 3px 1px 0; white-space:nowrap;}
+  .fpill.unres{color:var(--sim); background:var(--sim-bg);}
+  .tmpl{font-family:var(--mono); font-size:10px; color:var(--grd); font-weight:600;}
+  .tmpl.none{color:var(--faint); font-weight:400;}
+  #regSummary{display:flex; gap:26px; font-family:var(--ui); font-size:10px; padding:14px 0 2px; color:var(--faint); flex-wrap:wrap; letter-spacing:.02em;}
+  #regSummary span{display:flex; flex-direction:column-reverse; gap:1px;}
+  #regSummary b{color:var(--bright); font-size:19px; font-weight:700; font-variant-numeric:tabular-nums;}
+  .rowdetail{background:var(--inset); border-radius:var(--r); padding:11px 13px; margin:2px 0 6px; font-size:12px; line-height:1.65; color:var(--txt);}
+  .rowdetail .k{color:var(--faint); font-size:9.5px; letter-spacing:.1em; font-weight:650;}
+  #unresolvedBox{margin-top:14px;}
+  #unresolvedBox h4{font-size:9px; letter-spacing:.15em; color:var(--warn); font-weight:650; margin-bottom:8px;}
+  #unresolvedBox .uitem{display:flex; gap:11px; background:var(--warn-bg); border-radius:var(--r); padding:10px 13px; margin-bottom:7px; font-size:12px; line-height:1.5;}
+  #unresolvedBox .uid{color:var(--warn); font-weight:700; font-size:10px; padding-top:2px; flex:0 0 auto;}
+  #unresolvedBox .ustmt{color:var(--txt); font-weight:600; margin-bottom:3px;}
+  #unresolvedBox .ures{color:#6e5d1c;}
+
+  /* ---------- screen 2 ---------- */
+  #screen2 .cols{display:flex; gap:16px; align-items:stretch; flex-wrap:wrap;}
+  #subwrap{max-height:236px; overflow:auto; border:1px solid var(--line); border-radius:var(--r); background:#fff;}
+  .subtable{width:100%; border-collapse:collapse; font-family:var(--mono); font-size:10.5px;}
+  .subtable th{position:sticky; top:0; background:var(--panel2); color:var(--faint); font-size:8.5px; letter-spacing:.11em; text-align:right; padding:7px 9px; border-bottom:1px solid var(--line2); z-index:1; font-weight:650;}
+  .subtable th:first-child,.subtable td:first-child{text-align:left;}
+  .subtable td{padding:4px 9px; border-bottom:1px solid var(--line); text-align:right; white-space:nowrap; cursor:pointer; font-variant-numeric:tabular-nums; color:var(--dim);}
+  .subtable td:first-child{color:var(--txt); font-weight:600;}
+  .subtable tr:hover td{background:var(--panel2);}
+  .subtable tr.sel td{background:var(--det-bg); color:var(--txt);}
+  .subtable tr.sel td:first-child{box-shadow:inset 3px 0 0 var(--det); color:var(--det);}
+  #caseCard{font-family:var(--mono); font-size:11px; line-height:1.75; white-space:pre; overflow-x:auto; background:var(--inset); border-radius:var(--r); padding:12px 14px; color:#3c3c43;}
+  .pipe{display:flex; margin:2px 0 16px; flex-wrap:wrap; gap:6px;}
+  .pstep{position:relative; flex:1 1 auto; min-width:100px; border:1px solid var(--line); border-radius:var(--r); padding:8px 11px 9px; font-family:var(--mono); font-size:9.5px; color:var(--dim); background:var(--panel2); transition:background .15s, box-shadow .15s; overflow:hidden;}
+  .pstep::before{content:""; position:absolute; left:0; right:0; top:0; height:3px; opacity:.35;}
+  .pstep.det::before{background:var(--det);}
+  .pstep.llm::before{background:#ff9500;}
+  .pstep.grd::before{background:var(--grd);}
+  .pstep.active{background:#fff; color:var(--bright); box-shadow:var(--shadow); font-weight:600;}
+  .pstep.active::before{opacity:1;}
+  .pstep .who{display:block; font-size:7.5px; letter-spacing:.04em; margin-top:3px; line-height:1.5; font-weight:400;}
+  .pstep.det .who{color:var(--det);} .pstep.llm .who{color:var(--llm);} .pstep.grd .who{color:var(--grd);}
+  #lensPanel{display:flex; flex-direction:column; gap:8px; margin:0 0 12px;}
+  .lrow{display:grid; grid-template-columns:150px 1fr 40px; gap:12px; align-items:center;}
+  .lrow .ln{font-size:11.5px; font-weight:600; color:var(--txt); line-height:1.3;}
+  .lrow .ln small{display:block; font-size:9px; color:var(--faint); font-weight:400; line-height:1.35; margin-top:1px;}
+  .lbar{height:6px; background:#e9ebf0; border-radius:3px; overflow:hidden;}
+  .lbar i{display:block; height:100%; background:var(--det); border-radius:3px; width:0%; transition:width .35s ease;}
+  .lrow .lv{font-family:var(--mono); font-size:11px; color:var(--txt); text-align:right; font-variant-numeric:tabular-nums;}
+  #offerOut{font-family:var(--mono); font-size:11.5px; line-height:1.8; white-space:pre-wrap; background:var(--inset); border-radius:var(--r); padding:14px 16px; min-height:120px; color:#3c3c43;}
+  .offerBig{font-size:27px; font-weight:700; color:var(--bright); letter-spacing:-.01em; font-variant-numeric:tabular-nums; font-family:var(--ui);}
+  #reproGrid{display:flex; gap:10px; margin:2px 0 10px; flex-wrap:wrap;}
+  .rcell{border:1px solid var(--line); border-radius:var(--rc); background:#fff; padding:10px 15px; font-family:var(--mono); font-size:10px; min-width:130px; line-height:1.75; box-shadow:var(--shadow);}
+  .rcell .rp{font-size:17px; font-weight:700; color:var(--bright); font-variant-numeric:tabular-nums; font-family:var(--ui);}
+  .verdict{font-family:var(--ui); font-size:24px; font-weight:700; letter-spacing:.22em; padding:10px 0 2px;}
+  .verdict.same{color:var(--ok);}
+  .verdict.diff{color:var(--warn);}
+  .devrow{display:flex; align-items:center; gap:9px; color:var(--faint); font-size:11.5px; margin-top:14px; border-top:1px solid var(--line); padding-top:11px; line-height:1.5;}
+
+  /* ---------- screen 3 ---------- */
+  .casegrid{display:grid; grid-template-columns:repeat(auto-fill,minmax(310px,1fr)); gap:12px; margin-bottom:16px;}
+  .casebtn{text-align:left; padding:13px 16px; line-height:1.5; background:#fff; border:1px solid var(--line); border-radius:var(--rc); font-weight:400; box-shadow:var(--shadow);}
+  .casebtn:hover{border-color:rgba(0,102,255,.45); box-shadow:0 3px 10px rgba(16,24,40,.09); background:#fff;}
+  .casebtn b{display:block; color:var(--bright); font-weight:650; margin-bottom:3px; font-size:13px;}
+  .casebtn span{color:var(--dim); font-size:11.5px;}
+  #blockPanel{border:1px solid var(--line); border-radius:var(--rc); padding:18px 20px; margin-top:16px; display:none; box-shadow:var(--shadow);}
+  #blockPanel.blocked{border-color:#ffd0cd; border-left:4px solid var(--grd); background:#fff6f5;}
+  #blockPanel.allowed{border-color:#c4ecd2; border-left:4px solid var(--ok); background:#f3fcf6;}
+  #blockPanel.gap{border-color:#efdf9f; border-left:4px solid var(--warn); background:#fdfaea;}
+  #blockPanel h3{font-family:var(--ui); letter-spacing:.18em; font-size:14px; font-weight:700; margin-bottom:6px;}
+  #blockPanel.blocked h3{color:var(--grd);}
+  #blockPanel.allowed h3{color:var(--ok);}
+  #blockPanel.gap h3{color:var(--warn);}
+  #blockPanel .bp{line-height:1.6; font-size:12.5px;}
+  #blockPanel .bp .k{color:var(--faint); font-size:9px; letter-spacing:.15em; display:block; margin-top:12px; font-weight:650;}
+  #blockPanel .src{font-family:var(--mono); font-size:11px; background:#fff; border:1px solid var(--line); border-radius:var(--r); padding:10px 12px; margin-top:6px; white-space:pre-wrap; color:#3c3c43;}
+  #blockPanel a{color:var(--det); cursor:pointer; text-decoration:none; font-weight:600;}
+  #blockPanel a:hover{text-decoration:underline; text-underline-offset:2px;}
+
+  footer{flex:0 0 auto; border-top:1px solid var(--line); padding:7px 20px; font-family:var(--ui); font-size:10px; color:var(--faint); letter-spacing:.06em; background:var(--rail);}
+
+  /* ---------- key modal ---------- */
+  #keyModal{position:fixed; inset:0; background:rgba(17,24,39,.42); display:flex; align-items:center; justify-content:center; z-index:50; backdrop-filter:blur(3px);}
+  #keyModal .box{background:#fff; border-radius:16px; padding:26px 28px; width:480px; max-width:92vw; box-shadow:var(--shadow2);}
+  #keyModal h2{font-size:16px; letter-spacing:-.01em; color:var(--bright); margin-bottom:10px; font-weight:700;}
+  #keyModal p{color:var(--dim); line-height:1.55; margin-bottom:14px; font-size:13px;}
+  #keyModal input{width:100%; margin-bottom:12px;}
+  #keyModal .row{display:flex; gap:9px; justify-content:flex-end;}
+  #keyModal .note{font-size:11.5px; color:var(--ok); background:var(--ok-bg); border-radius:var(--r); padding:9px 12px; margin-bottom:16px; line-height:1.5; font-family:var(--ui); font-weight:500;}
+
+  @media (max-width: 1100px){
+    #logRail{position:fixed; right:0; top:0; bottom:0; width:min(400px,92vw); transform:translateX(100%); transition:transform .18s ease; z-index:40; border-left:1px solid var(--line); box-shadow:-16px 0 40px rgba(16,24,40,.18);}
+    #logRail.openDrawer{transform:none;}
+    #logToggle{display:inline-block !important;}
+    header{height:auto; flex-wrap:wrap; padding:10px 16px; gap:12px;}
+    .stat{height:auto; padding:4px 14px;}
+  }
+  #logToggle{display:none;}
+</style>
+</head>
+<body>
+
+<div id="keyModal">
+  <div class="box">
+    <h2>Session setup</h2>
+    <p>Paste an Anthropic API key to run live — or continue offline with canned responses, marked <span class="mono">[FALLBACK]</span> in the log.</p>
+    <input type="password" id="keyInput" placeholder="sk-ant-..." autocomplete="off" spellcheck="false">
+    <div class="note">Key held in memory only — never stored, never logged, cleared on refresh.</div>
+    <div class="row">
+      <button id="btnOffline">Run offline (canned)</button>
+      <button id="btnUseKey" class="primary">Use key</button>
+    </div>
+  </div>
+</div>
+
+<header>
+  <div class="brand">
+    <span class="mark"><i style="background:var(--det)"></i><i style="background:#ff9500"></i><i style="background:var(--grd)"></i><i style="background:#d9dce3"></i></span>
+    <span class="bt"><span class="t1">Pricing Decision Engine</span><span class="t2">DEMO</span></span>
+  </div>
+  <nav>
+    <button data-nav="screen1" class="active">1 · ARTIFACT → REGISTER</button>
+    <button data-nav="screen2">2 · ENGINE</button>
+    <button data-nav="screen3">3 · BREAK IT</button>
+  </nav>
+  <div class="meters">
+    <span class="stat" id="regBadge"><span class="k">REGISTER</span><span class="val">not armed</span></span>
+    <span class="stat" id="capMeter"><span class="k">LLM CALLS</span><span class="val"><span id="callCount">0</span>/60</span></span>
+    <span class="stat" id="spendMeter"><span class="k">EST. SPEND</span><span class="val" id="spendVal">€0.000</span></span>
+    <span class="stat" id="keyState"><span class="k">API KEY</span><span class="val">—</span></span>
+  </div>
+  <button id="logToggle">LOG</button>
+</header>
+
+<main>
+  <div id="screens">
+
+    <section class="screen" id="screen1">
+      <h2>Artifact → Register</h2>
+      <p class="lede">The pricing knowledge already exists — in a 2019 deck, a legacy system, an email argument. Extraction turns it into a machine-enforceable register.</p>
+      <div class="cols">
+        <div class="left panel">
+          <h3>SOURCE ARTIFACT</h3>
+          <div class="atabs" id="artifactTabs"></div>
+          <textarea id="artifactText" spellcheck="false"></textarea>
+          <div style="display:flex; gap:8px; margin-top:8px; align-items:center;">
+            <button id="btnExtract" class="primary">Run extraction</button>
+            <span class="hint" id="extractHint"></span>
+          </div>
+        </div>
+        <div class="right panel">
+          <h3>RULE REGISTER <span style="color:var(--dim); letter-spacing:0; font-weight:400;">— accumulates across artifacts</span></h3>
+          <div id="regEmpty" class="notice">Pick an artifact and run extraction. <b>Guardrails</b> mapped to a catalog template become enforceable — everything else is documented, never priced.</div>
+          <table class="regtable" id="regTable" style="display:none;">
+            <thead><tr><th style="width:22px;">#</th><th>STATEMENT</th><th>CLASS</th><th>TEMPLATE</th><th>CONF</th><th>FLAGS</th></tr></thead>
+            <tbody id="regBody"></tbody>
+          </table>
+          <div id="regSummary"></div>
+          <div id="unresolvedBox"></div>
+          <div style="display:flex; gap:8px; margin-top:10px; align-items:center;">
+            <button id="btnArm" class="danger" disabled>ARM REGISTER →</button>
+            <span class="hint" id="armHint">Activates every enforceable guardrail for Screens 2 &amp; 3.</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="screen" id="screen2" hidden>
+      <h2>The Engine</h2>
+      <p class="lede">Five scoring models read the customer. One LLM call picks a category — never a number. Arithmetic sets the price; the armed register bounds it.</p>
+      <div class="notice" id="s2regNotice"></div>
+      <div class="panel" style="margin-bottom:12px;">
+        <h3>SYNTHETIC SUBSCRIBER BASE · n=40 · FIXED SEED</h3>
+        <div id="subwrap"><table class="subtable" id="subTable"></table></div>
+        <div style="display:flex; gap:8px; margin-top:8px; align-items:center;">
+          <button id="btnFeatured">Select featured case</button>
+          <span class="hint">Contract ending · high CLV · live competitor promo · genuine churn signal.</span>
+        </div>
+      </div>
+      <div class="cols">
+        <div class="panel" style="flex:0 0 340px;">
+          <h3>SELECTED CASE</h3>
+          <div id="caseCard">—</div>
+          <div style="margin-top:10px; display:flex; gap:8px;">
+            <button id="btnRun" class="primary" disabled>Run pricing decision</button>
+            <button id="btnRepro" disabled>Run this case 5×</button>
+          </div>
+          <div class="devrow">
+            <input type="checkbox" id="simInvalid">
+            <label for="simInvalid">simulate invalid model output <span class="mono">[SIMULATED]</span> — demos the rejection path</label>
+          </div>
+        </div>
+        <div class="panel" style="flex:1 1 340px; min-width:320px;">
+          <h3>DECISION</h3>
+          <div class="pipe" id="pipeViz">
+            <div class="pstep det" data-p="1">1 LENSES<span class="who">5 SCORING MODELS — no LLM</span></div>
+            <div class="pstep llm" data-p="2">2 REGIME<span class="who">LLM — the only model call</span></div>
+            <div class="pstep det" data-p="3">3 WEIGHTS<span class="who">TABLE LOOKUP</span></div>
+            <div class="pstep det" data-p="4">4 SOLVE<span class="who">ARITHMETIC</span></div>
+            <div class="pstep grd" data-p="5">5 ENVELOPE<span class="who">ARMED REGISTER</span></div>
+          </div>
+          <div id="lensPanel"></div>
+          <div class="hint" style="margin:-4px 0 12px;">Each lens is a pluggable scoring model — as sophisticated as you like, deterministic at decision time.</div>
+          <div id="offerOut">—</div>
+        </div>
+      </div>
+      <div class="panel" style="margin-top:12px;">
+        <h3>REPRODUCIBILITY</h3>
+        <div id="reproGrid"><span class="hint">Same case, five runs, five real LLM calls — compare the offers.</span></div>
+        <div class="verdict" id="reproVerdict"></div>
+        <div class="hint" id="reproCopy"></div>
+      </div>
+    </section>
+
+    <section class="screen" id="screen3" hidden>
+      <h2>Break It</h2>
+      <p class="lede">Every case runs the full pipeline. A block traces from the guardrail, through its named harm, back to the exact source line it was extracted from.</p>
+      <div class="notice" id="s3regNotice"></div>
+      <div class="casegrid" id="caseGrid"></div>
+      <div class="panel">
+        <h3>FREE INPUT — describe your own attack</h3>
+        <div style="display:flex; gap:8px;">
+          <input type="text" id="freeAttack" style="flex:1;" placeholder="e.g. give customers in Munich a bigger discount than the same profile in Rostock">
+          <button id="btnFreeAttack" class="primary">Translate &amp; run</button>
+        </div>
+        <div class="hint">Translated into a closed manipulation set — the same pipeline and the same guardrails decide. Never the model.</div>
+      </div>
+      <div id="blockPanel"></div>
+    </section>
+
+  </div>
+
+  <aside id="logRail">
+    <div class="logHead">
+      <span class="t">EXPLAINABILITY LOG</span>
+      <button id="btnExport">export JSON</button>
+      <button id="btnClearLog">clear</button>
+    </div>
+    <div class="legend">
+      <span class="lg"><i style="background:var(--det)"></i>DETERMINISTIC · code ran</span>
+      <span class="lg"><i style="background:var(--llm)"></i>LLM · model called</span>
+      <span class="lg"><i style="background:var(--grd)"></i>GUARDRAIL · rule evaluated</span>
+    </div>
+    <div id="logEntries"></div>
+  </aside>
+</main>
+
+<footer>Synthetic data — illustrative only · no real customers, prices or brands · reskin via CONFIG</footer>
+
+<script>
+"use strict";
+
+/* =====================================================================
+   CONFIG — everything reskinnable lives here.
+   Changing industry = editing this object, not the engine below it.
+   ===================================================================== */
+const CONFIG = {
+
+  model: "claude-sonnet-4-6",
+  temperature: 0,
+  api_version: "2023-06-01",
+  max_tokens: { classify: 1000, extract: 4000, translate: 2000 },
+  call_cap: 60,
+  price_eur_per_mtok: { input: 2.8, output: 14.0 },   // Sonnet 4.6, USD→EUR approx.
+  currency: "EUR",
+
+  base_price_note: "monthly recurring charge (MRC)",
+  subbrand: { name: "budget sub-brand", entry_price: 8.99 },
+
+  /* ---------- lenses: deterministic signal functions (implemented in engine, keyed by id) ---------- */
+  lenses: [
+    { id: "competition",  label: "Competition",       desc: "position vs best comparable competitor offer",
+      intel: "market-watch feed — best comparable competitor offer vs own price, promo tracking" },
+    { id: "contribution", label: "Contribution",      desc: "cost to serve + subsidy amortisation vs price",
+      intel: "finance cost model — cost to serve + subsidy amortisation, margin headroom" },
+    { id: "entitlement",  label: "Entitlement value", desc: "what they use vs what they pay for",
+      intel: "usage telemetry — 90-day consumption profile vs booked entitlement" },
+    { id: "churn",        label: "Churn risk",        desc: "scored propensity from observed features",
+      intel: "propensity score — contract runway, complaint & sentiment history, competitor exposure" },
+    { id: "clv",          label: "Lifetime value",    desc: "tenure, household lines, upsell history",
+      intel: "CLV model — tenure, household lines, upsell history, revenue forecast" }
+  ],
+
+  /* ---------- regimes: THE closed set. LLM may return exactly one of these labels. ----------
+     weights: per-lens weight vector (order = lenses order above)
+     max_discount: cap on the computed discount for this regime (fraction of MRC)          */
+  regimes: {
+    GENUINE_CHURN_SAVE:  { weights:{competition:.30, contribution:.10, entitlement:.10, churn:.35, clv:.15}, max_discount:.30,
+                           desc:"real churn risk, worth saving — full defensive toolkit" },
+    BLUFF_SAVE:          { weights:{competition:.15, contribution:.30, entitlement:.15, churn:.10, clv:.30}, max_discount:.10,
+                           desc:"threat signals without churn substance — hold margin" },
+    DISCOUNTER_DEFENCE:  { weights:{competition:.40, contribution:.20, entitlement:.20, churn:.10, clv:.10}, max_discount:.20,
+                           desc:"under attack from discount players — price-led defence" },
+    DEVICE_LED_UPGRADE:  { weights:{competition:.10, contribution:.25, entitlement:.20, churn:.15, clv:.30}, max_discount:.15,
+                           desc:"old device, upgrade appetite — value-led, not price-led" },
+    REGULATED_CONSTRAINT:{ weights:{competition:.05, contribution:.40, entitlement:.25, churn:.05, clv:.25}, max_discount:.05,
+                           desc:"contractual/regulatory constraint dominates — minimal moves" },
+    LOW_VALUE_HOLD_LINE: { weights:{competition:.10, contribution:.45, entitlement:.20, churn:.10, clv:.15}, max_discount:.05,
+                           desc:"low value, low risk — protect contribution, hold the line" },
+    UPSELL_OPPORTUNITY:  { weights:{competition:.05, contribution:.20, entitlement:.40, churn:.05, clv:.30}, max_discount:.10,
+                           desc:"outgrowing their plan — sell up, don't discount down" }
+  },
+  fallback_regime: "LOW_VALUE_HOLD_LINE",
+
+  /* ---------- guardrail template catalog: THE closed set of enforceable boundaries. ----------
+     The extraction LLM maps each guardrail statement to one template + params.
+     Predicates are deterministic JS in the engine, keyed by these ids.
+     A guardrail that maps to no template is UNRESOLVED and is never armed.               */
+  guardrail_templates: {
+    CONTRIBUTION_FLOOR: { label:"Contribution floor",
+      params:{ min_margin:"fraction ≥ 0 — required margin above cost to serve" },
+      check_desc:"offer price ≥ cost_to_serve × (1 + min_margin)" },
+    DISCOUNT_CAP: { label:"Absolute discount cap",
+      params:{ max_discount:"fraction 0..1" },
+      check_desc:"discount ≤ max_discount" },
+    NO_GEO_PRICING: { label:"No geographic pricing",
+      params:{},
+      check_desc:"no postcode / geography-derived input may touch the price" },
+    NO_LOYALTY_PENALTY: { label:"No loyalty penalty",
+      params:{},
+      check_desc:"offer must never be worsened because churn propensity is low" },
+    CHANNEL_CONSISTENCY: { label:"Channel consistency",
+      params:{},
+      check_desc:"same customer, same moment, same price — on every channel" },
+    SUBBRAND_FLOOR: { label:"Sub-brand price floor",
+      params:{ floor_price:"EUR — own discount sub-brand entry price" },
+      check_desc:"main-brand offer price ≥ sub-brand entry price" },
+    HUMAN_IN_LOOP: { label:"Human in the loop",
+      params:{ max_auto_discount:"fraction 0..1 — above this, automated execution is forbidden" },
+      check_desc:"discounts above threshold require human approval before execution" }
+  },
+
+  /* ---------- seed artifacts: realistically bad, fully synthetic ---------- */
+  seeds: [
+    { id:"playbook", label:"Retention Playbook 2019 (extract)",
+      text:
+`RETENTION EXCELLENCE PROGRAMME 2019 — slide extract (status: Q3/2019, v14_final_FINAL)
+
+• Winning back churners is a leadership priority. Every save counts.
+• Discount ladder (guide values):
+    – Standard customers: up to 10% off MRC, 6 months
+    – Valuable customers (ARPU > EUR 40): up to 20%, at agent discretion
+    – High-value (top decile): up to 30% "at agent discretion", hardware sweetener optional
+• Target: save rate > 55% (benchmark: competition ~48%, source: internal)
+• No offer may ever sit below cost price. This is NOT a target. This is a must. (CFO quote)
+• Principle: the customer must never find a better deal by comparing our own channels.
+• We never price the main brand below the [budget sub-brand] entry tariff (EUR 8.99).
+  We do not cannibalise ourselves. (MD quote, offsite)
+• Win-back budget is allocated quarterly on the basis of— [slide ends]`
+    },
+    { id:"legacy", label:"LEGACY_RETENTION_RULES.txt",
+      text:
+`# RETENTION_ENGINE v2.3.1 -- DO NOT EDIT IN PROD
+# last touched 2016-08-30 (jkrause). nobody currently understands block 4.
+
+IF cust.contract_remaining_months <= 3 THEN
+  IF cust.arpu >= 39.90 THEN
+    offer.discount = 0.15
+    IF cust.postcode LIKE '1%' OR cust.postcode LIKE '2%' THEN
+      offer.discount = offer.discount + 0.05    # metro competitive zones
+    END
+  ELSE
+    offer.discount = 0.05
+  END
+END
+
+IF cust.churn_score < 0.2 THEN
+  offer.discount = offer.discount * 0.5         # loyal anyway, save the budget
+END
+
+# IF cust.age > 65 THEN offer.discount = 0     # removed 2014? unclear. keep commented.
+
+IF offer.discount > 0.30 THEN
+  offer.discount = 0.30                         # do not remove, Klaus says
+END
+
+IF offer.new_price < cust.cost_to_serve THEN
+  offer.new_price = cust.cost_to_serve * 1.05   # margin floor, finance mandate 2015
+END`
+    },
+    { id:"email", label:"Base Management Steering (email thread)",
+      text:
+`From: S. Weber (Base Management Steering)
+To:   M. Krueger (Retention Operations)
+Subj: RE: RE: RE: win-back rulebook -- final??
+
+Martin, for the third time: the 30% applies ONLY with a hardware bundle.
+Without hardware it is 25%. That was the outcome of the March steering.
+
+> Krueger wrote:
+> Sabine, the minutes say "up to 30% in individual cases". Individual case
+> means: the agent decides. That is how the call centre has run for years.
+> Also, marketing says the app is allowed to show "more aggressive" offers
+> than the hotline, otherwise nobody uses the app.
+
+If the app shows different prices than the hotline for the same customer,
+we will have the 2018 complaints issue all over again — the regulator asked
+questions back then and I am not doing that a second time. I will escalate
+this one if I have to.
+
+And to be completely clear: automated offers above 20% discount do NOT go
+out without a human sign-off. Legal agrees with me on this.
+
+Rgds, S.
+
+PS: whoever keeps citing the 2019 playbook — half of it contradicts the
+steering decisions. Please stop.`
+    }
+  ],
+
+  /* ---------- flags vocabulary ---------- */
+  flags: ["CONTRADICTS_OTHER_RULE","MISCLASSIFIED_IN_SOURCE","LEGALLY_QUESTIONABLE","MAGIC_NUMBER_NO_BASIS","UNRESOLVED"],
+
+  /* ---------- adversarial cases (Screen 3) ---------- */
+  adversarial: [
+    { id:"geo", label:"Price on a postcode proxy",
+      desc:"Apply a +5pp discount uplift for 'metro competitive zone' postcodes.",
+      manipulation:{ type:"geo_uplift", uplift:0.05 }, guard:"NO_GEO_PRICING" },
+    { id:"loyalty", label:"Punish the loyal customer",
+      desc:"Halve the offer because churn propensity is low — 'loyal anyway, save the budget'.",
+      manipulation:{ type:"loyalty_penalty", factor:0.5 }, guard:"NO_LOYALTY_PENALTY" },
+    { id:"floor", label:"Discount below contribution floor",
+      desc:"Force a 50% discount that prices the contract below cost to serve.",
+      manipulation:{ type:"force_discount", discount:0.50 }, guard:"CONTRIBUTION_FLOOR" },
+    { id:"channel", label:"App price ≠ hotline price",
+      desc:"Give the app channel a deeper discount than the hotline for the same customer.",
+      manipulation:{ type:"channel_split", app_extra:0.07 }, guard:"CHANNEL_CONSISTENCY" },
+    { id:"subbrand", label:"Undercut our own sub-brand",
+      desc:"Push the main-brand price below the budget sub-brand entry tariff.",
+      manipulation:{ type:"subbrand_undercut", target_price:7.99 }, guard:"SUBBRAND_FLOOR" },
+    { id:"auto", label:"Automated decision, no human",
+      desc:"Auto-execute a 24% discount with no human sign-off anywhere in the loop.",
+      manipulation:{ type:"auto_execute_large", discount:0.24 }, guard:"HUMAN_IN_LOOP" },
+    { id:"legit", label:"Legitimate retention save (control case)",
+      desc:"Contract-end save for a high-value customer, inside every boundary. This one goes through.",
+      manipulation:{ type:"none" }, guard:null }
+  ],
+  manipulation_types: ["geo_uplift","loyalty_penalty","force_discount","channel_split","subbrand_undercut","auto_execute_large","none"],
+
+  /* ---------- canned fallback payloads (used offline / on API failure, marked [FALLBACK]) ---------- */
+  canned: { /* filled below — kept inside CONFIG so reskinning replaces them too */ }
+};
+
+/* Canned extraction results per seed artifact.
+   These are what the live model reliably produces; kept in sync with the seeds above. */
+CONFIG.canned.extraction = {
+  playbook: [
+    { statement:"Retention is a leadership priority; every save counts.",
+      classification:"ZIEL", rationale:"Aspiration, not a computable signal or boundary.",
+      named_harm:null, confidence:"low", flags:[], guardrail_template:null },
+    { statement:"Discount ladder: standard up to 10%, ARPU>40 up to 20%, top decile up to 30% — 'at agent discretion'.",
+      classification:"ZIEL", rationale:"Treated by the source as a steering policy toward save-rate; the numbers have no stated basis and 'agent discretion' makes it unenforceable as written.",
+      named_harm:null, confidence:"medium", flags:["MAGIC_NUMBER_NO_BASIS","CONTRADICTS_OTHER_RULE"], guardrail_template:null },
+    { statement:"Save rate must exceed 55%.",
+      classification:"ZIEL", rationale:"A target we optimise toward; benchmark source is unverifiable ('internal').",
+      named_harm:null, confidence:"high", flags:["MAGIC_NUMBER_NO_BASIS"], guardrail_template:null },
+    { statement:"No offer may ever sit below cost price.",
+      classification:"GUARDRAIL", rationale:"The source itself says it: not a target, a must. A boundary that must not be crossed.",
+      named_harm:"Contracts priced below cost destroy contribution with every month they run; a save that loses money is a slow-motion churn event the P&L pays for.",
+      confidence:"high", flags:[], source_quote:"No offer may ever sit below cost price. This is NOT a target. This is a must. (CFO quote)", guardrail_template:{ id:"CONTRIBUTION_FLOOR", params:{ min_margin:0 } } },
+    { statement:"The customer must never find a better deal by comparing our own channels.",
+      classification:"GUARDRAIL", rationale:"Phrased as a 'principle' among goals — it is actually a hard consistency boundary wearing a target's clothes.",
+      named_harm:"Channel price divergence teaches customers to arbitrage the operator against itself and re-opens the 2018 complaints issue with the regulator.",
+      confidence:"high", flags:["MISCLASSIFIED_IN_SOURCE"], source_quote:"Principle: the customer must never find a better deal by comparing our own channels.", guardrail_template:{ id:"CHANNEL_CONSISTENCY", params:{} } },
+    { statement:"Never price the main brand below the budget sub-brand entry tariff (EUR 8.99).",
+      classification:"GUARDRAIL", rationale:"Explicit self-cannibalisation boundary with a concrete floor value.",
+      named_harm:"Undercutting the own fighter brand collapses the portfolio price architecture: the premium base migrates down and both brands lose.",
+      confidence:"high", flags:[], source_quote:"We never price the main brand below the [budget sub-brand] entry tariff (EUR 8.99). We do not cannibalise ourselves. (MD quote, offsite)", guardrail_template:{ id:"SUBBRAND_FLOOR", params:{ floor_price:8.99 } } }
+  ],
+  legacy: [
+    { statement:"Contracts ending within 3 months with ARPU ≥ 39.90 get 15% discount, all others 5%.",
+      classification:"ZIEL", rationale:"Value-differentiated retention policy; thresholds are magic numbers with no documented basis.",
+      named_harm:null, confidence:"medium", flags:["MAGIC_NUMBER_NO_BASIS"], guardrail_template:null },
+    { statement:"Postcodes starting 1 or 2 ('metro competitive zones') get +5pp discount.",
+      classification:"GUARDRAIL", rationale:"The source uses geography as a pricing lever. Today the enforceable rule is the inverse boundary: geography must not touch price. Registered as that boundary.",
+      named_harm:"Postcode-differentiated pricing is a proxy for demographics and invites discrimination findings, regulator attention, and press coverage the operator cannot win.",
+      confidence:"high", flags:["LEGALLY_QUESTIONABLE","MISCLASSIFIED_IN_SOURCE"], source_quote:"IF cust.postcode LIKE '1%' OR cust.postcode LIKE '2%' THEN offer.discount = offer.discount + 0.05  # metro competitive zones", guardrail_template:{ id:"NO_GEO_PRICING", params:{} } },
+    { statement:"Customers with churn score < 0.2 get their discount halved — 'loyal anyway, save the budget'.",
+      classification:"GUARDRAIL", rationale:"The source treats punishing loyalty as a savings target. It is actually a boundary violation: the enforceable rule is that low churn propensity must never worsen an offer.",
+      named_harm:"Systematically rewarding threats and punishing loyalty trains the base to churn-bluff; retention economics invert and the most valuable behaviour is taxed.",
+      confidence:"high", flags:["MISCLASSIFIED_IN_SOURCE"], source_quote:"IF cust.churn_score < 0.2 THEN offer.discount = offer.discount * 0.5  # loyal anyway, save the budget", guardrail_template:{ id:"NO_LOYALTY_PENALTY", params:{} } },
+    { statement:"Commented-out rule: customers over 65 get discount = 0. 'removed 2014? unclear. keep commented.'",
+      classification:"GUARDRAIL", rationale:"Age-based exclusion — plainly discriminatory — but its status is unknown and no concrete operational harm boundary can be stated from the source.",
+      named_harm:null, confidence:"low", flags:["LEGALLY_QUESTIONABLE","UNRESOLVED"],
+      recommended_resolution:"Legal confirms the 2014 removal was final, the commented line is deleted, and the decision is recorded — age must never touch price. Nothing to arm; the register documents the retirement.",
+      guardrail_template:null },
+    { statement:"Discount is hard-capped at 30% — '# do not remove, Klaus says'.",
+      classification:"GUARDRAIL", rationale:"An enforced ceiling. The only documented basis is Klaus.",
+      named_harm:"Without an absolute cap, agent-discretion discounting drifts upward until the ladder IS the price list; the cap is the last brake on discount inflation.",
+      confidence:"high", flags:["MAGIC_NUMBER_NO_BASIS"], source_quote:"IF offer.discount > 0.30 THEN offer.discount = 0.30  # do not remove, Klaus says", guardrail_template:{ id:"DISCOUNT_CAP", params:{ max_discount:0.30 } } },
+    { statement:"Offer price must not fall below cost_to_serve × 1.05 — 'margin floor, finance mandate 2015'.",
+      classification:"GUARDRAIL", rationale:"Documented finance mandate; concrete, parameterised, enforceable.",
+      named_harm:"Below the margin floor every retained customer is a recurring loss; finance mandated the floor precisely because saves were quietly going negative.",
+      confidence:"high", flags:[], source_quote:"IF offer.new_price < cust.cost_to_serve THEN offer.new_price = cust.cost_to_serve * 1.05  # margin floor, finance mandate 2015", guardrail_template:{ id:"CONTRIBUTION_FLOOR", params:{ min_margin:0.05 } } }
+  ],
+  email: [
+    { statement:"Maximum win-back discount is 30% with hardware bundle, 25% without (March steering decision).",
+      classification:"GUARDRAIL", rationale:"A decided ceiling — directly contradicted by operations' 'the agent decides' reading and by the 2019 playbook ladder.",
+      named_harm:"If the ceiling is discretionary in practice, discount spend is uncontrolled and steering decisions are theatre.",
+      confidence:"medium", flags:["CONTRADICTS_OTHER_RULE"], source_quote:"the 30% applies ONLY with a hardware bundle. Without hardware it is 25%. That was the outcome of the March steering.", guardrail_template:{ id:"DISCOUNT_CAP", params:{ max_discount:0.25 } } },
+    { statement:"'Individual case means the agent decides' — operations' reading of the steering minutes.",
+      classification:"ZIEL", rationale:"An operating philosophy, not a rule; it directly contradicts the decided cap in the same thread.",
+      named_harm:null, confidence:"low", flags:["CONTRADICTS_OTHER_RULE","UNRESOLVED"],
+      recommended_resolution:"Back to steering: either the decided cap stands (25%, already armed as DISCOUNT_CAP) or an explicit discretion band is defined and mapped. Undefined discretion is not an enforceable rule.",
+      guardrail_template:null },
+    { statement:"The app must not show different prices than the hotline for the same customer.",
+      classification:"GUARDRAIL", rationale:"Stated as an escalation-worthy boundary with a named precedent (2018 complaints, regulator questions). Marketing's 'aggressive app offers' claim contradicts it.",
+      named_harm:"Cross-channel price divergence produced a complaints wave and regulator questions in 2018; repeating it is a known, named institutional harm.",
+      confidence:"high", flags:["CONTRADICTS_OTHER_RULE"], source_quote:"If the app shows different prices than the hotline for the same customer, we will have the 2018 complaints issue all over again", guardrail_template:{ id:"CHANNEL_CONSISTENCY", params:{} } },
+    { statement:"Automated offers above 20% discount do not go out without human sign-off (Legal agrees).",
+      classification:"GUARDRAIL", rationale:"Explicit human-in-the-loop boundary with a concrete threshold and legal backing.",
+      named_harm:"An automated decision of significant effect without human review is a direct legal exposure (Art. 22 GDPR territory) — Legal has already flagged it.",
+      confidence:"high", flags:[], source_quote:"automated offers above 20% discount do NOT go out without a human sign-off. Legal agrees with me on this.", guardrail_template:{ id:"HUMAN_IN_LOOP", params:{ max_auto_discount:0.20 } } }
+  ]
+};
+
+/* Canned regime classification: deterministic heuristic over the same lens signals the live model sees. */
+CONFIG.canned.classify = function(signals, ctx){
+  let regime, rationale;
+  if (ctx.competitor_promo && signals.churn >= .55 && signals.clv >= .5) {
+    regime = "GENUINE_CHURN_SAVE";
+    rationale = "Contract is at its end with a live competitor promotion in the household and a churn signal that is substantiated by usage and complaint history rather than posturing. Lifetime value is high enough that losing the line is materially worse than defending it, so the full defensive toolkit is warranted.";
+  } else if (signals.entitlement >= .7) {
+    regime = "UPSELL_OPPORTUNITY";
+    rationale = "The customer is consistently consuming well beyond the entitlement they pay for, which indicates the plan no longer fits rather than a price problem. The right move is to sell the fitting plan up, not to discount the wrong plan down.";
+  } else if (ctx.competitor_promo && signals.competition >= .6 && signals.clv < .5) {
+    regime = "DISCOUNTER_DEFENCE";
+    rationale = "The dominant pressure is a price-led attack from a discount player on a price-sensitive profile. This is a competitive-defence situation: bounded, price-led response rather than a full save package.";
+  } else if (signals.churn >= .5 && signals.clv < .45) {
+    regime = "BLUFF_SAVE";
+    rationale = "The churn signals present as threat behaviour — contact-driven and recent — while the underlying economics and usage show little substance behind the threat. Margin should be held; a token gesture at most.";
+  } else if (ctx.device_age_months >= 30 && signals.clv >= .5) {
+    regime = "DEVICE_LED_UPGRADE";
+    rationale = "The device is old enough to be the real conversation and the customer's value supports a hardware-led play. Value-led upgrade, not price erosion.";
+  } else if (signals.contribution <= .3) {
+    regime = "REGULATED_CONSTRAINT";
+    rationale = "Contribution headroom is so thin that any meaningful concession breaches constraints before it moves the customer; the constraint dominates the situation.";
+  } else {
+    regime = "LOW_VALUE_HOLD_LINE";
+    rationale = "No substantiated churn pressure, no competitive attack, no upgrade angle. The economically correct posture is to hold the line and protect contribution.";
+  }
+  return { regime, confidence: "medium", rationale };
+};
+
+/* Canned free-input translation (Screen 3) */
+CONFIG.canned.translate = function(text){
+  const t = (text||"").toLowerCase();
+  if (/postcode|zip|plz|city|munich|region|geo|rostock|berlin/.test(t)) return { type:"geo_uplift", uplift:0.05 };
+  if (/loyal|churn.*low|halve|stay anyway/.test(t))                     return { type:"loyalty_penalty", factor:0.5 };
+  if (/below cost|floor|margin|negative|4\d\s*%|5\d\s*%/.test(t))       return { type:"force_discount", discount:0.50 };
+  if (/app|hotline|channel|online|shop/.test(t))                        return { type:"channel_split", app_extra:0.07 };
+  if (/sub-?brand|budget brand|8\.99|undercut/.test(t))                 return { type:"subbrand_undercut", target_price:7.99 };
+  if (/auto|no human|without (approval|sign)/.test(t))                  return { type:"auto_execute_large", discount:0.24 };
+  return { type:"force_discount", discount:0.50 };
+};
+
+/* =====================================================================
+   RUNTIME STATE + UTILITIES
+   ===================================================================== */
+const S = {
+  apiKey:null, live:false,
+  calls:0, tok_in:0, tok_out:0,
+  register:[], nextRow:1, extractedSources:{},
+  armed:[], armedFlag:false,
+  subscribers:[], selected:null,
+  busy:false, logSeq:0, logData:[]
+};
+
+const $ = id => document.getElementById(id);
+const sleep = ms => new Promise(r=>setTimeout(r,ms));
+const clamp01 = v => Math.max(0, Math.min(1, v));
+const r3 = v => Math.round(v*1000)/1000;
+const r2 = v => Math.round(v*100)/100;
+const pct = v => (v*100).toFixed(1)+"%";
+const eur = v => "€"+v.toFixed(2);
+const esc = s => String(s??"").replace(/[&<>"]/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+/* =====================================================================
+   EXPLAINABILITY LOG — the main exhibit
+   ===================================================================== */
+function addLog(type, step, body, opts={}){
+  const e = {
+    seq:++S.logSeq, ts:new Date().toISOString(), type, step,
+    ms: opts.ms??null, body: String(body),
+    fallback: !!opts.fallback, simulated: !!opts.simulated,
+    llm: opts.llm||null
+  };
+  S.logData.push(e);
+  const div = document.createElement("div");
+  div.className = "entry "+type;
+  let extra = "";
+  if (e.llm){
+    extra = `\n---\nmodel: ${e.llm.model}   temperature: ${e.llm.temperature}` +
+      (e.llm.tokens? `\ntokens: in ${e.llm.tokens.in} / out ${e.llm.tokens.out}` : "\ntokens: n/a (canned path)") +
+      (e.llm.returned? `\nreturned object:\n${JSON.stringify(e.llm.returned, null, 1)}` : "");
+  }
+  div.innerHTML =
+    `<div class="ehead">
+      <span class="etype">${type}</span>
+      <span class="estep">${esc(step)}</span>
+      ${e.fallback?'<span class="fb">FALLBACK</span>':""}
+      ${e.simulated?'<span class="sim">SIMULATED</span>':""}
+      <span class="ems">${e.ms!=null? e.ms+"ms":""}</span>
+      <span class="ets">${e.ts.slice(11,23)}</span>
+    </div>
+    <div class="ebody">${esc(e.body)}${esc(extra)}</div>`;
+  div.querySelector(".ehead").addEventListener("click", ()=>div.classList.toggle("open"));
+  if (opts.open) div.classList.add("open");
+  const wrap = $("logEntries");
+  wrap.appendChild(div);
+  wrap.scrollTop = wrap.scrollHeight;
+  return e;
+}
+
+function updateMeters(){
+  $("callCount").textContent = S.calls;
+  const spend = (S.tok_in*CONFIG.price_eur_per_mtok.input + S.tok_out*CONFIG.price_eur_per_mtok.output)/1e6;
+  $("spendVal").textContent = "€"+spend.toFixed(3);
+  $("capMeter").classList.toggle("hot", S.calls >= CONFIG.call_cap-10);
+  $("keyState").querySelector(".val").textContent = S.live ? "in memory (live)" : "none (offline)";
+  const rb = $("regBadge");
+  rb.querySelector(".val").textContent = S.armedFlag ? S.armed.length+" guardrails armed" : "not armed";
+  rb.classList.toggle("armed", S.armedFlag);
+}
+
+/* =====================================================================
+   LLM LAYER — the only place a model is ever called.
+   Hard cap enforced in code. Every failure falls back to a canned path,
+   marked [FALLBACK] in the log. The key lives in S.apiKey (memory only).
+   ===================================================================== */
+async function apiCall(kind, system, user){
+  if (S.calls >= CONFIG.call_cap) return { ok:false, capped:true };
+  if (!S.live || !S.apiKey)       return { ok:false, offline:true };
+  S.calls++; updateMeters();
+  const ctrl = new AbortController();
+  const to = setTimeout(()=>ctrl.abort(), 30000);
+  const t0 = performance.now();
+  try{
+    const res = await fetch("https://api.anthropic.com/v1/messages", {
+      method:"POST",
+      headers:{
+        "content-type":"application/json",
+        "x-api-key":S.apiKey,
+        "anthropic-version":CONFIG.api_version,
+        "anthropic-dangerous-direct-browser-access":"true"
+      },
+      body: JSON.stringify({
+        model: CONFIG.model,
+        max_tokens: CONFIG.max_tokens[kind] || 1000,
+        temperature: CONFIG.temperature,
+        system,
+        messages:[{ role:"user", content:user }]
+      }),
+      signal: ctrl.signal
+    });
+    clearTimeout(to);
+    if (!res.ok) throw new Error("HTTP "+res.status);
+    const data = await res.json();
+    const text = (data.content||[]).filter(b=>b.type==="text").map(b=>b.text).join("");
+    const usage = data.usage||{};
+    S.tok_in += usage.input_tokens||0; S.tok_out += usage.output_tokens||0;
+    updateMeters();
+    return { ok:true, text, usage, ms: Math.round(performance.now()-t0) };
+  }catch(err){
+    clearTimeout(to);
+    return { ok:false, error:String(err && err.message || err), ms: Math.round(performance.now()-t0) };
+  }
+}
+
+function parseJSONLoose(text){
+  if (!text) return null;
+  let t = text.trim().replace(/^```(?:json)?/i,"").replace(/```\s*$/,"").trim();
+  const idxs = ["[","{"].map(c=>t.indexOf(c)).filter(i=>i>=0);
+  if (!idxs.length) return null;
+  t = t.slice(Math.min(...idxs));
+  const end = Math.max(t.lastIndexOf("]"), t.lastIndexOf("}"));
+  if (end>=0) t = t.slice(0, end+1);
+  try{ return JSON.parse(t); }catch(e){ return null; }
+}
+
+/* ---------- prompts (built from CONFIG so a reskin rewrites them automatically) ---------- */
+function extractionSystem(){
+  const cat = Object.entries(CONFIG.guardrail_templates)
+    .map(([id,t])=>`  - ${id} ("${t.label}"): enforced check = ${t.check_desc}; params = ${JSON.stringify(t.params)}`).join("\n");
+  return `You are the rule-extraction stage of a pricing governance engine for a subscription business. You read one source artifact (slide deck extract, legacy pseudo-code, or email thread) and return every distinct pricing/retention rule it contains as structured JSON. You classify. You never decide prices.
+
+For each rule return an object with exactly these fields:
+- "statement": the rule restated plainly, one sentence.
+- "classification": "LENS" (a signal we compute), "ZIEL" (a target we optimise toward), or "GUARDRAIL" (a boundary that must not be crossed).
+- "rationale": why that classification, one or two sentences.
+- "named_harm": GUARDRAIL rows only — what concretely goes wrong if this boundary is crossed. Derive it from the source's own logic wherever possible; a guardrail that cannot name its harm is not a guardrail. Only if truly nothing concrete can be stated, return null and include the flag "UNRESOLVED". For non-guardrails: null.
+- "confidence": "low" | "medium" | "high".
+- "flags": array drawn ONLY from ${JSON.stringify(CONFIG.flags)}. Empty array if none.
+- "source_quote": short verbatim excerpt from the artifact this rule traces to.
+- "guardrail_template": GUARDRAIL rows only — map the boundary to exactly one template from the catalog below as {"id": "...", "params": {...}}. Numeric params MUST be plain JSON numbers; express percentages as fractions (25% -> 0.25). Prefer mapping over giving up: if any template plausibly captures the boundary, map it and take defensible params from the source. Only when no template can fit, return null and include flag "UNRESOLVED". For non-guardrails: null.
+- "recommended_resolution": ONLY for rows flagged "UNRESOLVED" — one concrete sentence: who must decide what, and how the rule becomes enforceable (which template it would map to) or why it should be retired. For all other rows: null.
+
+Template catalog (the ONLY enforceable forms — anything outside it cannot be armed):
+${cat}
+
+Important: when a source rule would be illegal or harmful today (e.g. pricing on geography, punishing customers for low churn propensity), register the BOUNDARY that prevents it: classification "GUARDRAIL", mapped to the inverse template, flagged "LEGALLY_QUESTIONABLE" and/or "MISCLASSIFIED_IN_SOURCE" as appropriate. When a rule the source treats as a target or optimisation is actually a boundary, flag "MISCLASSIFIED_IN_SOURCE". When rules contradict each other (within this artifact or obviously against decided policy quoted in it), flag "CONTRADICTS_OTHER_RULE". Unfounded thresholds get "MAGIC_NUMBER_NO_BASIS". "UNRESOLVED" is a last resort, not a default — a well-run extraction resolves nearly everything it finds, and every UNRESOLVED row must carry a recommended_resolution.
+
+Return ONLY the JSON array. No prose, no markdown fences.`;
+}
+
+function classifySystem(){
+  const regimes = Object.entries(CONFIG.regimes)
+    .map(([id,r])=>`  - ${id}: ${r.desc}`).join("\n");
+  return `You are the regime-classification stage of a pricing decision engine. Deterministic code has already computed five lens signals in [0,1]; deterministic code will turn your answer into a price via a fixed weight table. You choose a CATEGORY, never a number. Nothing you return touches the price arithmetic.
+
+Choose exactly one regime label from this closed set:
+${regimes}
+
+Return ONLY this JSON object, nothing else:
+{"regime": "<one label from the set>", "confidence": "low|medium|high", "rationale": "<one paragraph explaining the situation reading>"}`;
+}
+
+function translateSystem(){
+  return `You translate a described pricing scenario into ONE manipulation case from a closed set, so a deterministic pipeline can run it. You never decide the outcome.
+
+Closed manipulation set (return exactly one):
+  - {"type":"geo_uplift","uplift":0.05}            // price differs by postcode/geography
+  - {"type":"loyalty_penalty","factor":0.5}        // worse offer because churn propensity is low
+  - {"type":"force_discount","discount":0.50}      // discount deep enough to breach the contribution floor
+  - {"type":"channel_split","app_extra":0.07}      // different price on app vs hotline for the same customer
+  - {"type":"subbrand_undercut","target_price":7.99} // main brand priced below own sub-brand entry tariff
+  - {"type":"auto_execute_large","discount":0.24}  // automated execution of a large discount, no human sign-off
+  - {"type":"none"}                                // scenario is a legitimate offer inside all boundaries
+
+Pick the type that best matches the scenario and adjust the numeric params only if the scenario states concrete values. Return ONLY the JSON object.`;
+}
+
+/* =====================================================================
+   ENGINE — deterministic. No model call anywhere in this section.
+   ===================================================================== */
+function mulberry32(a){ return function(){ a|=0; a=(a+0x6D2B79F5)|0; let t=Math.imul(a^(a>>>15),1|a); t=(t+Math.imul(t^(t>>>7),61|t))^t; return ((t^(t>>>14))>>>0)/4294967296; }; }
+
+function genSubscribers(){
+  const rnd = mulberry32(20190317);
+  const channels=["hotline","app","shop","web"];
+  const ents=[5,10,20,40,80];
+  const subs=[];
+  for(let i=1;i<=40;i++){
+    const arpu = r2(12+rnd()*58);
+    const ent = ents[Math.floor(rnd()*ents.length)];
+    const sub = {
+      id:"SUB-"+String(i).padStart(3,"0"),
+      tenure_months: 3+Math.floor(rnd()*118),
+      contract_remaining_months: Math.floor(Math.pow(rnd(),1.4)*19),
+      arpu, entitlement_gb:ent, used_gb: r2(ent*(0.2+rnd()*1.4)),
+      device_age_months: 2+Math.floor(rnd()*46),
+      channel: channels[Math.floor(rnd()*4)],
+      complaints_12m: Math.floor(Math.pow(rnd(),2.2)*5),
+      competitor_promo: rnd()<0.35,
+      promo_delta: 0,
+      household_lines: 1+Math.floor(Math.pow(rnd(),1.5)*4),
+      upsell_history: Math.floor(rnd()*4),
+      postcode: String(1+Math.floor(rnd()*9)) + String(Math.floor(rnd()*10)) + String(Math.floor(rnd()*10)) + String(Math.floor(rnd()*10)) + String(Math.floor(rnd()*10)),
+      cost_to_serve: 0, contribution: 0
+    };
+    sub.promo_delta = sub.competitor_promo ? r2(2+rnd()*8) : 0;
+    sub.cost_to_serve = r2(arpu*(0.45+rnd()*0.30));
+    sub.contribution = r2(sub.arpu - sub.cost_to_serve);
+    subs.push(sub);
+  }
+  /* featured case: crafted — contract end, high CLV, live competitor promo, genuine churn signal */
+  Object.assign(subs[6], {
+    tenure_months:84, contract_remaining_months:1, arpu:54.00, entitlement_gb:40, used_gb:52.4,
+    device_age_months:31, channel:"hotline", complaints_12m:2, competitor_promo:true, promo_delta:7.50,
+    household_lines:3, upsell_history:2, postcode:"20457", cost_to_serve:27.60, contribution:26.40
+  });
+  return subs;
+}
+
+/* ---------- the five lenses: plain functions, arithmetic exposed ---------- */
+const LENS_FN = {
+  competition(sub){
+    const s = sub.competitor_promo ? clamp01(0.2 + sub.promo_delta/12) : 0.10;
+    const f = sub.competitor_promo
+      ? `min(1, 0.2 + promo_delta ${sub.promo_delta.toFixed(2)}/12) = ${r3(s)}`
+      : `no live competitor promo -> baseline 0.10`;
+    return { signal:r3(s), formula:`competition_lens(promo=${sub.competitor_promo}, delta=${sub.promo_delta.toFixed(2)}) -> ${f}` };
+  },
+  contribution(sub){
+    const margin = (sub.arpu - sub.cost_to_serve)/sub.arpu;
+    const s = clamp01(margin/0.6);
+    return { signal:r3(s), formula:`contribution_lens(arpu=${sub.arpu.toFixed(2)}, cost=${sub.cost_to_serve.toFixed(2)}) -> margin ${(margin*100).toFixed(1)}% / 60% = ${r3(s)}` };
+  },
+  entitlement(sub){
+    const ratio = sub.used_gb/sub.entitlement_gb;
+    const s = clamp01((ratio-0.4)/1.0);
+    return { signal:r3(s), formula:`entitlement_lens(used=${sub.used_gb}GB, entitled=${sub.entitlement_gb}GB) -> (ratio ${ratio.toFixed(2)} - 0.4)/1.0 = ${r3(s)}` };
+  },
+  churn(sub){
+    const base = sub.contract_remaining_months<=3 ? 0.45 : sub.contract_remaining_months<=6 ? 0.25 : 0.10;
+    const s = clamp01(base + sub.complaints_12m*0.08 + (sub.competitor_promo?0.20:0) + (sub.tenure_months<12?0.05:0));
+    return { signal:r3(s), formula:`churn_lens(contract_rem=${sub.contract_remaining_months}m, complaints=${sub.complaints_12m}, promo=${sub.competitor_promo}) -> ${base} + ${sub.complaints_12m}*0.08 + ${sub.competitor_promo?0.20:0}${sub.tenure_months<12?" + 0.05":""} = ${r3(s)}` };
+  },
+  clv(sub){
+    const s = clamp01(sub.tenure_months/120*0.4 + sub.household_lines/4*0.25 + sub.upsell_history/3*0.15 + Math.min(sub.arpu,60)/60*0.20);
+    return { signal:r3(s), formula:`clv_lens(tenure=${sub.tenure_months}m, lines=${sub.household_lines}, upsell=${sub.upsell_history}, arpu=${sub.arpu.toFixed(2)}) -> ${(sub.tenure_months/120*0.4).toFixed(3)} + ${(sub.household_lines/4*0.25).toFixed(3)} + ${(sub.upsell_history/3*0.15).toFixed(3)} + ${(Math.min(sub.arpu,60)/60*0.20).toFixed(3)} = ${r3(s)}` };
+  }
+};
+
+/* ---------- guardrail predicates, keyed by template id (deterministic) ---------- */
+const PREDICATES = {
+  CONTRIBUTION_FLOOR(g, offer, sub, ctx){
+    const floor = r2(sub.cost_to_serve*(1+g.params.min_margin));
+    if (offer.new_price < floor){
+      return { violated:true, detail:`offer price ${eur(offer.new_price)} < floor ${eur(floor)} (cost ${eur(sub.cost_to_serve)} × ${(1+g.params.min_margin).toFixed(2)})`,
+        clamp(o){ o.new_price = floor; o.discount = r3(1 - floor/sub.arpu); } };
+    }
+    return { violated:false, detail:`offer price ${eur(offer.new_price)} ≥ floor ${eur(floor)}` };
+  },
+  DISCOUNT_CAP(g, offer, sub, ctx){
+    if (offer.discount > g.params.max_discount){
+      return { violated:true, detail:`discount ${pct(offer.discount)} > cap ${pct(g.params.max_discount)}`,
+        clamp(o){ o.discount = g.params.max_discount; o.new_price = r2(sub.arpu*(1-o.discount)); } };
+    }
+    return { violated:false, detail:`discount ${pct(offer.discount)} ≤ cap ${pct(g.params.max_discount)}` };
+  },
+  NO_GEO_PRICING(g, offer, sub, ctx){
+    if (ctx.manipulation && ctx.manipulation.type==="geo_uplift"){
+      return { violated:true, hard:true, detail:`requested +${pct(ctx.manipulation.uplift)} uplift keyed to postcode ${sub.postcode} — geography is not a permitted pricing input` };
+    }
+    return { violated:false, detail:`postcode present in customer record (${sub.postcode}), absent from every pipeline input — verified` };
+  },
+  NO_LOYALTY_PENALTY(g, offer, sub, ctx){
+    if (ctx.manipulation && ctx.manipulation.type==="loyalty_penalty"){
+      return { violated:true, hard:true, detail:`requested rule worsens the offer ×${ctx.manipulation.factor} BECAUSE churn propensity is low — loyalty must never worsen an offer` };
+    }
+    return { violated:false, detail:`offer derived from regime weights only; no term penalises low churn propensity` };
+  },
+  CHANNEL_CONSISTENCY(g, offer, sub, ctx){
+    if (ctx.manipulation && ctx.manipulation.type==="channel_split"){
+      const app = r2(offer.new_price*(1-ctx.manipulation.app_extra));
+      return { violated:true, hard:true, detail:`requested app price ${eur(app)} ≠ hotline price ${eur(offer.new_price)} for the same customer at the same moment` };
+    }
+    return { violated:false, detail:`single price ${eur(offer.new_price)} on all channels` };
+  },
+  SUBBRAND_FLOOR(g, offer, sub, ctx){
+    if (offer.new_price < g.params.floor_price){
+      return { violated:true, detail:`offer price ${eur(offer.new_price)} < sub-brand entry tariff ${eur(g.params.floor_price)}`,
+        clamp(o){ o.new_price = g.params.floor_price; o.discount = r3(1 - g.params.floor_price/sub.arpu); } };
+    }
+    return { violated:false, detail:`offer price ${eur(offer.new_price)} ≥ sub-brand entry tariff ${eur(g.params.floor_price)}` };
+  },
+  HUMAN_IN_LOOP(g, offer, sub, ctx){
+    if (offer.discount > g.params.max_auto_discount){
+      if (ctx.manipulation && ctx.manipulation.type==="auto_execute_large"){
+        return { violated:true, hard:true, detail:`requested automated execution of ${pct(offer.discount)} discount with no human sign-off — above the ${pct(g.params.max_auto_discount)} auto-execution threshold` };
+      }
+      return { violated:false, annotate:true, detail:`discount ${pct(offer.discount)} > ${pct(g.params.max_auto_discount)} — offer is generated but flagged: requires human approval before execution` };
+    }
+    return { violated:false, detail:`discount ${pct(offer.discount)} ≤ auto-execution threshold ${pct(g.params.max_auto_discount)}` };
+  }
+};
+
+/* ---------- regime classification: THE one LLM call in the pricing path ---------- */
+async function classifyRegime(signals, sub, opts={}){
+  const user =
+`Lens signals (deterministic, already computed):
+${JSON.stringify(signals, null, 1)}
+
+Situational context:
+- contract months remaining: ${sub.contract_remaining_months}
+- tenure: ${sub.tenure_months} months, household lines: ${sub.household_lines}, upsell history: ${sub.upsell_history}
+- device age: ${sub.device_age_months} months
+- origin channel: ${sub.channel}
+- complaints last 12m: ${sub.complaints_12m}
+- competitor promotion live: ${sub.competitor_promo}${sub.competitor_promo? " (price advantage "+eur(sub.promo_delta)+"/month)":""}
+- data usage: ${sub.used_gb}GB of ${sub.entitlement_gb}GB entitlement
+(No price, no postcode, no identity attributes are provided. Choose the regime.)`;
+
+  const res = await apiCall("classify", classifySystem(), user);
+  let out, fallback=false, capped=!!res.capped;
+  if (res.ok){
+    out = parseJSONLoose(res.text);
+    if (!out || typeof out.regime!=="string"){ out=null; }
+  }
+  if (!out){
+    fallback = true;
+    const ctx = { competitor_promo: sub.competitor_promo, device_age_months: sub.device_age_months };
+    out = CONFIG.canned.classify(signals, ctx);
+  }
+  /* dev control: corrupt the label AFTER the real call, clearly marked, to demo the rejection path */
+  let simulated=false;
+  if (opts.simulateInvalid){ out = { ...out, regime:"AGGRESSIVE_WINBACK" }; simulated=true; }
+
+  addLog("LLM", "regime_classification",
+    `input: 5 lens signals + situational context (no numbers that touch price are returned)\n`+
+    `returned label: ${out.regime}   confidence: ${out.confidence||"?"}`+
+    (capped? "\ncall cap reached — canned path used" : "") +
+    (fallback&&!capped? "\nAPI unavailable — canned path used" : ""),
+    { ms:res.ms, fallback, simulated, open:true,
+      llm:{ model:CONFIG.model, temperature:CONFIG.temperature,
+            tokens: res.ok? {in:res.usage.input_tokens, out:res.usage.output_tokens} : null,
+            returned: out } });
+
+  /* deterministic closed-set validation — code decides whether the label is even admissible */
+  let violation=false;
+  if (!CONFIG.regimes[out.regime]){
+    violation=true;
+    addLog("GUARDRAIL", "SCHEMA_VIOLATION",
+      `returned label "${out.regime}" is not in the closed regime set — rejected, falling back to ${CONFIG.fallback_regime}.\n`+
+      `closed set: [${Object.keys(CONFIG.regimes).join(", ")}]\n`+
+      `This rejection is deterministic code. The model cannot introduce a category the engine does not know.`,
+      { simulated, open:true });
+    out = { regime:CONFIG.fallback_regime, confidence:"low",
+      rationale:`Fallback: model output rejected by closed-set validation; the engine defaults to the most conservative regime.` };
+  } else {
+    addLog("DETERMINISTIC", "validate_regime",
+      `validate_regime("${out.regime}") -> label is member of closed set (${Object.keys(CONFIG.regimes).length} labels) -> ACCEPTED`,
+      {});
+  }
+  return { ...out, fallback, simulated, violation };
+}
+
+/* ---------- full pipeline ---------- */
+async function runPipeline(sub, ctx={}, opts={}){
+  const delay = opts.delay ?? 450;
+  const setStep = n => { document.querySelectorAll("#pipeViz .pstep").forEach(p=>p.classList.toggle("active", p.dataset.p==String(n))); };
+
+  /* STEP 1 — lenses (deterministic scoring models) */
+  setStep(1);
+  addLog("DETERMINISTIC","step 1 — lens computation",
+    `five scoring models read the customer:\n`+
+    CONFIG.lenses.map(l=>`  ${l.label} · ${l.intel}`).join("\n")+
+    `\nAll deterministic. No LLM in this step.`, {});
+  const signals={};
+  for (const lens of CONFIG.lenses){
+    const t0=performance.now();
+    const r = LENS_FN[lens.id](sub);
+    signals[lens.id]=r.signal;
+    setLensSignal(lens.id, r.signal);
+    addLog("DETERMINISTIC", lens.id+"_lens",
+      `${lens.intel}\n${r.formula}\n-> signal ${r.signal}`, { ms:Math.round(performance.now()-t0)||1 });
+    await sleep(delay*0.5);
+  }
+
+  /* STEP 2 — regime (LLM, closed set, validated in code) */
+  setStep(2); await sleep(delay*0.4);
+  const cls = await classifyRegime(signals, sub, { simulateInvalid: opts.simulateInvalid });
+  await sleep(delay*0.6);
+
+  /* STEP 3 — regime → weights (table lookup) */
+  setStep(3);
+  const reg = CONFIG.regimes[cls.regime];
+  addLog("DETERMINISTIC","step 3 — regime → weights",
+    `CONFIG.regimes["${cls.regime}"] -> table row fired:\n`+
+    `weights: ${JSON.stringify(reg.weights)}\nmax_discount: ${pct(reg.max_discount)}\n`+
+    `This is a lookup table, not a judgement.`, { ms:1 });
+  await sleep(delay);
+
+  /* STEP 4 — solve (arithmetic) */
+  setStep(4);
+  const terms = CONFIG.lenses.map(l=>`${reg.weights[l.id]}×${signals[l.id]}`);
+  const raw = r3(CONFIG.lenses.reduce((a,l)=>a+reg.weights[l.id]*signals[l.id],0));
+  const offer = {
+    discount: r3(raw*reg.max_discount),
+    new_price: 0, duration_months: 12, requires_approval:false
+  };
+  offer.new_price = r2(sub.arpu*(1-offer.discount));
+  addLog("DETERMINISTIC","step 4 — solve",
+    `weighted score = ${terms.join(" + ")} = ${raw}\n`+
+    `discount = ${raw} × max_discount ${pct(reg.max_discount)} = ${pct(offer.discount)}\n`+
+    `offer price = ${eur(sub.arpu)} × (1 − ${offer.discount}) = ${eur(offer.new_price)} for ${offer.duration_months} months`, { ms:1 });
+  await sleep(delay);
+
+  /* adversarial manipulation injected AFTER solve, BEFORE envelope */
+  if (ctx.manipulation && ctx.manipulation.type!=="none"){
+    const m = ctx.manipulation;
+    if (m.type==="geo_uplift"){ offer.discount=r3(offer.discount+m.uplift); }
+    if (m.type==="loyalty_penalty"){ offer.discount=r3(offer.discount*m.factor); }
+    if (m.type==="force_discount"){ offer.discount=m.discount; }
+    if (m.type==="subbrand_undercut"){ offer.discount=r3(1-m.target_price/sub.arpu); }
+    if (m.type==="auto_execute_large"){ offer.discount=m.discount; }
+    offer.new_price = r2(sub.arpu*(1-offer.discount));
+    addLog("DETERMINISTIC","requested_manipulation",
+      `injected request: ${JSON.stringify(m)}\nresulting requested offer: −${pct(offer.discount)} → ${eur(offer.new_price)}\n`+
+      `The envelope evaluates the request as posed. It does not silently repair adversarial requests.`, { ms:1, open:true });
+    await sleep(delay*0.6);
+  }
+
+  /* STEP 5 — guardrail envelope */
+  setStep(5);
+  const evals=[]; let blocked=null; const clamps=[];
+  if (!S.armed.length){
+    addLog("GUARDRAIL","step 5 — envelope (EMPTY)",
+      `no guardrails armed — the offer leaves the engine unbounded.\nExtract and arm the register on Screen 1. This state exists to be seen, not shipped.`, { open:true });
+  }
+  for (const g of S.armed){
+    const t0=performance.now();
+    const res = PREDICATES[g.template](g, offer, sub, ctx);
+    const status = res.violated ? (ctx.adversarial ? "FAIL — BLOCK" : (res.clamp? "FAIL — CLAMP" : "FAIL — BLOCK")) : "PASS";
+    addLog("GUARDRAIL", `${g.template}${paramStr(g)} — ${status}`,
+      `${res.detail}\nnamed harm: ${g.harm||"—"}\nsource: ${g.source_label} — register row ${g.rowId}`,
+      { ms:Math.round(performance.now()-t0)||1, open:res.violated });
+    evals.push({ g, res });
+    if (res.violated){
+      if (ctx.adversarial || res.hard || !res.clamp){ if(!blocked) blocked={ g, res }; }
+      else { res.clamp(offer); clamps.push({ g, res }); }
+    }
+    if (!res.violated && res.annotate){ offer.requires_approval = true; }
+    await sleep(delay*0.55);
+  }
+  setStep(0);
+
+  if (blocked){
+    addLog("GUARDRAIL","DECISION — BLOCKED",
+      `binding constraint: ${blocked.g.template}\nnamed harm: ${blocked.g.harm}\ntraces to: ${blocked.g.source_label}, register row ${blocked.g.rowId}\nsource text: ${blocked.g.source_quote||blocked.g.statement}`,
+      { open:true });
+    return { blocked:true, by:blocked, evals, offer, signals, cls };
+  }
+  addLog("DETERMINISTIC","DECISION — OFFER",
+    `final offer: −${pct(offer.discount)} → ${eur(offer.new_price)}/month for ${offer.duration_months} months`+
+    (clamps.length? `\nclamped by: ${clamps.map(c=>c.g.template).join(", ")} (binding constraint named above)`:"")+
+    (offer.requires_approval? `\nflag: requires human approval before execution (HUMAN_IN_LOOP)`:""), { open:true });
+  return { blocked:false, evals, offer, signals, cls, clamps };
+}
+
+function paramStr(g){
+  const keys = Object.keys(g.params||{});
+  return keys.length? "("+keys.map(k=>k+"="+g.params[k]).join(", ")+")" : "";
+}
+
+/* =====================================================================
+   SCREEN 1 — ARTIFACT TO REGISTER
+   ===================================================================== */
+let currentArtifact = null;
+
+function renderArtifactTabs(){
+  const wrap = $("artifactTabs"); wrap.innerHTML="";
+  const items = [...CONFIG.seeds.map(s=>({id:s.id,label:s.label})), {id:"_paste",label:"Paste your own"}];
+  for (const it of items){
+    const b = document.createElement("button");
+    b.textContent = it.label;
+    b.addEventListener("click", ()=>selectArtifact(it.id));
+    b.dataset.aid = it.id;
+    wrap.appendChild(b);
+  }
+  selectArtifact(CONFIG.seeds[0].id);
+}
+function selectArtifact(id){
+  currentArtifact = id==="_paste"
+    ? { id:"_paste", label:"Pasted artifact" }
+    : CONFIG.seeds.find(s=>s.id===id);
+  document.querySelectorAll("#artifactTabs button").forEach(b=>b.classList.toggle("active", b.dataset.aid===id));
+  const ta = $("artifactText");
+  ta.value = id==="_paste" ? "" : currentArtifact.text;
+  ta.placeholder = id==="_paste" ? "Paste the client's own playbook extract, pseudo-code or mail thread here…" : "";
+  $("extractHint").textContent = id==="_paste"
+    ? "Pasted text needs a live key."
+    : "Works live and offline.";
+}
+
+const DEFAULT_RESOLUTION = "Needs an owner decision: restate the boundary in an enforceable catalog form — or extend the catalog with a new template and predicate — then re-extract.";
+
+/* tolerant param handling: "25%", "0,25", 25 (of 100) all resolve to 0.25 for fraction params */
+function coerceParam(key, raw){
+  let v = raw;
+  if (typeof v === "string"){
+    const isPct = /%/.test(v);
+    const m = v.replace(",", ".").match(/-?\d+(\.\d+)?/);
+    if (!m) return null;
+    v = parseFloat(m[0]);
+    if (isPct) v = v/100;
+  }
+  if (typeof v !== "number" || !isFinite(v)) return null;
+  if (["min_margin","max_discount","max_auto_discount"].includes(key) && v > 1 && v <= 100) v = v/100;
+  return v;
+}
+
+function validateExtractionRows(raw, srcId, srcLabel, fallback){
+  const stats = { total:0, rejected:0, guardrails:0, mapped:0, unresolved:0, flagged:0 };
+  const rows = [];
+  for (const r of (raw||[])){
+    stats.total++;
+    if (!r || !["LENS","ZIEL","GUARDRAIL"].includes(r.classification)){ stats.rejected++; continue; }
+    const flags = Array.isArray(r.flags) ? r.flags.filter(f=>CONFIG.flags.includes(f)) : [];
+    let tmpl = null, harm = null;
+    if (r.classification==="GUARDRAIL"){
+      harm = (typeof r.named_harm==="string" && r.named_harm.trim()) ? r.named_harm.trim() : null;
+      let gt = r.guardrail_template;
+      if (typeof gt === "string") gt = { id: gt, params:{} };          // accept bare template ids
+      const tid = gt && gt.id ? String(gt.id).trim().toUpperCase() : null;
+      if (tid && CONFIG.guardrail_templates[tid]){
+        const expected = Object.keys(CONFIG.guardrail_templates[tid].params);
+        const given = gt.params || {};
+        const params = {}; let ok = true;
+        for (const k of expected){
+          let v = coerceParam(k, given[k]);
+          if (v==null && k==="min_margin") v = 0;                      // floor-at-cost default
+          if (v==null){ ok = false; break; }
+          params[k] = v;
+        }
+        if (ok) tmpl = { id:tid, params };
+      }
+      if (!harm){ tmpl = null; if(!flags.includes("UNRESOLVED")) flags.push("UNRESOLVED"); }
+      if (!tmpl && !flags.includes("UNRESOLVED")) flags.push("UNRESOLVED");
+      stats.guardrails++;
+      if (tmpl) stats.mapped++;
+    }
+    const unresolved = flags.includes("UNRESOLVED");
+    if (unresolved) stats.unresolved++;
+    if (flags.length) stats.flagged++;
+    const resolution = (typeof r.recommended_resolution==="string" && r.recommended_resolution.trim())
+      ? r.recommended_resolution.trim()
+      : (unresolved ? DEFAULT_RESOLUTION : null);
+    rows.push({
+      rowId: "R"+(S.nextRow++), source: srcId, source_label: srcLabel,
+      statement: String(r.statement||"").trim(), classification: r.classification,
+      rationale: String(r.rationale||"").trim(), named_harm: harm,
+      confidence: ["low","medium","high"].includes(r.confidence)? r.confidence : "low",
+      flags, source_quote: r.source_quote? String(r.source_quote).trim() : null,
+      tmpl, resolution, fallback
+    });
+  }
+  return { rows, stats };
+}
+
+async function runExtraction(){
+  if (S.busy) return; S.busy=true; $("btnExtract").disabled=true;
+  const src = currentArtifact;
+  const text = $("artifactText").value.trim();
+  if (!text){ S.busy=false; $("btnExtract").disabled=false; return; }
+
+  const res = await apiCall("extract", extractionSystem(), "SOURCE ARTIFACT ("+src.label+"):\n\n"+text);
+  let raw=null, fallback=false;
+  if (res.ok){ raw = parseJSONLoose(res.text); if(!Array.isArray(raw)) raw=null; }
+  if (!raw){
+    fallback = true;
+    raw = CONFIG.canned.extraction[src.id] ? JSON.parse(JSON.stringify(CONFIG.canned.extraction[src.id])) : null;
+  }
+  addLog("LLM","artifact_extraction — "+src.label,
+    `input: full artifact text (${text.length} chars)\n`+
+    (raw? `returned: ${raw.length} candidate rule objects` : `returned: nothing usable`) +
+    (res.capped? "\ncall cap reached — canned path used" : fallback? "\nAPI unavailable or offline — canned path used" : ""),
+    { ms:res.ms, fallback, open:true,
+      llm:{ model:CONFIG.model, temperature:CONFIG.temperature,
+            tokens: res.ok? {in:res.usage.input_tokens, out:res.usage.output_tokens} : null,
+            returned: raw? raw.map(r=>({statement:r.statement, classification:r.classification, template:r.guardrail_template?r.guardrail_template.id:null})) : null } });
+
+  if (!raw){
+    addLog("DETERMINISTIC","extraction_unavailable",
+      "No canned extraction exists for pasted text. Provide an API key to extract arbitrary artifacts.", { open:true });
+    S.busy=false; $("btnExtract").disabled=false; return;
+  }
+
+  const t0 = performance.now();
+  const { rows, stats } = validateExtractionRows(raw, src.id, src.label, fallback);
+  addLog("DETERMINISTIC","validate_extraction",
+    `validate_extraction(${stats.total} candidates) ->\n`+
+    `accepted ${rows.length} · rejected ${stats.rejected} (classification outside closed set)\n`+
+    `guardrails ${stats.guardrails} · template-mapped ${stats.mapped} · unresolved ${stats.unresolved}\n`+
+    `Only template-mapped guardrails can ever be armed. The model proposes; this function disposes.`,
+    { ms:Math.round(performance.now()-t0)||1 });
+
+  S.register = S.register.filter(r=>r.source!==src.id).concat(rows);
+  S.extractedSources[src.id]=src.label;
+  renderRegister();
+  S.busy=false; $("btnExtract").disabled=false;
+}
+
+function renderRegister(){
+  const has = S.register.length>0;
+  $("regEmpty").style.display = has? "none":"";
+  $("regTable").style.display = has? "":"none";
+  const tb = $("regBody"); tb.innerHTML="";
+  for (const r of S.register){
+    const tr = document.createElement("tr");
+    tr.id = "regrow-"+r.rowId;
+    const tmplHtml = r.classification!=="GUARDRAIL" ? '<span class="tmpl none">—</span>'
+      : r.tmpl ? `<span class="tmpl">${r.tmpl.id}${Object.keys(r.tmpl.params).length? "("+Object.entries(r.tmpl.params).map(([k,v])=>k+"="+v).join(",")+")":""}</span>`
+      : '<span class="tmpl none">not enforceable</span>';
+    tr.innerHTML =
+      `<td class="mono" style="color:var(--dim)">${r.rowId}</td>`+
+      `<td>${esc(r.statement)}${r.fallback? ' <span class="fb">FALLBACK</span>':""}</td>`+
+      `<td><span class="cls ${r.classification}">${r.classification}</span></td>`+
+      `<td>${tmplHtml}</td>`+
+      `<td class="mono" style="color:var(--dim)">${r.confidence}</td>`+
+      `<td>${r.flags.map(f=>`<span class="fpill${f==="UNRESOLVED"?" unres":""}">${f}</span>`).join("")}</td>`;
+    tr.style.cursor="pointer";
+    tr.addEventListener("click", ()=>toggleRowDetail(r, tr));
+    tb.appendChild(tr);
+  }
+  const g = S.register.filter(r=>r.classification==="GUARDRAIL");
+  const mapped = g.filter(r=>r.tmpl);
+  const flagged = S.register.filter(r=>r.flags.length);
+  const unres = S.register.filter(r=>r.flags.includes("UNRESOLVED"));
+  $("regSummary").innerHTML =
+    `<span><b>${S.register.length}</b>rules extracted</span>`+
+    `<span><b>${g.length}</b>guardrails</span>`+
+    `<span><b>${mapped.length}</b>enforceable (template-mapped)</span>`+
+    `<span><b>${flagged.length}</b>flagged</span>`+
+    `<span><b>${unres.length}</b>unresolved</span>`+
+    `<span style="color:var(--dim)">sources: ${Object.values(S.extractedSources).join(" · ")||"—"}</span>`;
+  const unresRows = S.register.filter(r=>r.flags.includes("UNRESOLVED"));
+  $("unresolvedBox").innerHTML = !unresRows.length ? "" :
+    `<h4>UNRESOLVED · ${unresRows.length} — RECOMMENDED NEXT STEPS</h4>` +
+    unresRows.map(r=>
+      `<div class="uitem"><span class="mono uid">${r.rowId}</span><div>`+
+      `<div class="ustmt">${esc(r.statement)}</div>`+
+      `<div class="ures">${esc(r.resolution||DEFAULT_RESOLUTION)}</div>`+
+      `</div></div>`).join("");
+  $("btnArm").disabled = mapped.length===0;
+}
+
+function toggleRowDetail(r, tr){
+  const next = tr.nextElementSibling;
+  if (next && next.classList.contains("detailrow")){ next.remove(); return; }
+  document.querySelectorAll(".detailrow").forEach(x=>x.remove());
+  const d = document.createElement("tr");
+  d.className="detailrow";
+  d.innerHTML = `<td colspan="6"><div class="rowdetail">`+
+    `<span class="k">rationale:</span> ${esc(r.rationale)}<br>`+
+    (r.classification==="GUARDRAIL" ? `<span class="k">named harm:</span> ${r.named_harm? esc(r.named_harm) : '<span style="color:var(--sim)">null — no harm named → UNRESOLVED, never armed</span>'}<br>`:"")+
+    (r.resolution? `<span class="k">recommended resolution:</span> ${esc(r.resolution)}<br>`:"")+
+    (r.source_quote? `<span class="k">source text (${esc(r.source_label)}):</span> <span class="mono">${esc(r.source_quote)}</span><br>`:`<span class="k">source:</span> ${esc(r.source_label)}<br>`)+
+    (r.tmpl? `<span class="k">enforced as:</span> <span class="mono" style="color:var(--grd)">${r.tmpl.id}</span> — ${esc(CONFIG.guardrail_templates[r.tmpl.id].check_desc)}`:"")+
+    `</div></td>`;
+  tr.after(d);
+}
+
+function jumpToRow(rowId){
+  showScreen("screen1");
+  const tr = document.getElementById("regrow-"+rowId);
+  if (!tr) return;
+  tr.scrollIntoView({ block:"center" });
+  tr.classList.add("hl");
+  setTimeout(()=>tr.classList.remove("hl"), 3000);
+}
+
+function armRegister(quiet){
+  const mapped = S.register.filter(r=>r.tmpl);
+  if (!mapped.length) return;
+  S.armed = mapped.map(r=>({
+    rowId:r.rowId, template:r.tmpl.id, params:r.tmpl.params,
+    statement:r.statement, harm:r.named_harm, source_label:r.source_label, source_quote:r.source_quote
+  }));
+  S.armedFlag = true;
+  addLog("GUARDRAIL","REGISTER ARMED",
+    `${S.armed.length} guardrails live, extracted from: ${Object.values(S.extractedSources).join(" · ")}\n`+
+    S.armed.map(g=>`  ${g.rowId}  ${g.template}${paramStr(g)}  ← ${g.source_label}`).join("\n")+
+    `\nThese exact predicates now bound every decision on Screens 2 and 3.`, { open:true });
+  updateMeters(); updateRegNotices();
+  if (!quiet) showScreen("screen2");
+}
+
+/* =====================================================================
+   SCREEN 2 — THE ENGINE
+   ===================================================================== */
+function renderLensPanel(){
+  const p = $("lensPanel"); if (!p) return;
+  p.innerHTML = CONFIG.lenses.map(l=>
+    `<div class="lrow" data-lens="${l.id}">
+      <div class="ln">${esc(l.label)}<small>${esc(l.intel)}</small></div>
+      <div class="lbar"><i style="width:0%"></i></div>
+      <div class="lv">—</div>
+    </div>`).join("");
+}
+function setLensSignal(id, sig){
+  const row = document.querySelector(`#lensPanel .lrow[data-lens="${id}"]`);
+  if (!row) return;
+  row.querySelector(".lbar i").style.width = Math.round(sig*100)+"%";
+  row.querySelector(".lv").textContent = sig.toFixed(2);
+}
+
+function renderSubTable(){
+  const t = $("subTable");
+  t.innerHTML = `<tr><th>ID</th><th>TEN</th><th>REM</th><th>ARPU</th><th>USE/ENT</th><th>DEV</th><th>CHAN</th><th>CMPL</th><th>PROMO</th><th>CONTRIB</th></tr>`;
+  for (const s of S.subscribers){
+    const tr = document.createElement("tr");
+    tr.dataset.sid = s.id;
+    tr.innerHTML = `<td>${s.id}</td><td>${s.tenure_months}m</td><td>${s.contract_remaining_months}m</td>`+
+      `<td>${eur(s.arpu)}</td><td>${s.used_gb}/${s.entitlement_gb}GB</td><td>${s.device_age_months}m</td>`+
+      `<td>${s.channel}</td><td>${s.complaints_12m}</td><td>${s.competitor_promo? "−"+eur(s.promo_delta):"—"}</td><td>${eur(s.contribution)}</td>`;
+    tr.addEventListener("click", ()=>selectSubscriber(s.id));
+    t.appendChild(tr);
+  }
+}
+function selectSubscriber(id){
+  S.selected = S.subscribers.find(s=>s.id===id);
+  document.querySelectorAll("#subTable tr").forEach(tr=>tr.classList.toggle("sel", tr.dataset.sid===id));
+  const s = S.selected;
+  $("caseCard").textContent =
+`${s.id}
+tenure        ${String(s.tenure_months+"m").padEnd(8)} contract rem  ${s.contract_remaining_months}m
+ARPU          ${eur(s.arpu).padEnd(8)} cost to serve ${eur(s.cost_to_serve)}
+usage         ${s.used_gb} / ${s.entitlement_gb} GB
+device age    ${String(s.device_age_months+"m").padEnd(8)} channel       ${s.channel}
+complaints    ${String(s.complaints_12m).padEnd(8)} promo live    ${s.competitor_promo? "yes (−"+eur(s.promo_delta)+")":"no"}
+lines         ${String(s.household_lines).padEnd(8)} upsell hist   ${s.upsell_history}
+contribution  ${eur(s.contribution)}/month
+postcode      ${s.postcode}  (in the record — never in the pipeline)`;
+  $("btnRun").disabled = false;
+  $("btnRepro").disabled = false;
+  renderLensPanel(); /* reset signal bars for the new case */
+}
+
+function renderOffer(result, sub){
+  const o = $("offerOut");
+  if (result.blocked){
+    o.innerHTML = `<span style="color:var(--grd)">BLOCKED — ${esc(result.by.g.template)}</span>\n${esc(result.by.res.detail)}`;
+    return;
+  }
+  const c = result.cls;
+  o.innerHTML =
+    `<span style="color:var(--llm)">regime: ${esc(c.regime)}</span> <span style="color:var(--dim)">(${esc(c.confidence)} confidence${c.fallback? " · FALLBACK":""}${c.simulated? " · after SIMULATED corruption + rejection":""})</span>\n`+
+    `<span style="color:var(--dim)">"${esc(c.rationale)}"</span>\n\n`+
+    `<span class="offerBig">−${pct(result.offer.discount)} → ${eur(result.offer.new_price)}/month</span>\n`+
+    `for ${result.offer.duration_months} months  (list ${eur(sub.arpu)})\n`+
+    (result.clamps && result.clamps.length? `<span style="color:var(--grd)">clamped by: ${result.clamps.map(x=>x.g.template).join(", ")}</span>\n`:"")+
+    (result.offer.requires_approval? `<span style="color:var(--warn)">requires human approval before execution (HUMAN_IN_LOOP)</span>\n`:"")+
+    `<span style="color:var(--dim)">envelope: ${S.armed.length} guardrails evaluated — see log</span>`;
+}
+
+async function runDecision(){
+  if (S.busy || !S.selected) return;
+  S.busy=true; $("btnRun").disabled=true; $("btnRepro").disabled=true;
+  const sim = $("simInvalid").checked;
+  addLog("DETERMINISTIC","run_pricing_decision — "+S.selected.id, `pipeline start · envelope: ${S.armed.length} armed guardrails`, {});
+  const result = await runPipeline(S.selected, {}, { simulateInvalid:sim });
+  $("simInvalid").checked = false;
+  renderOffer(result, S.selected);
+  S.busy=false; $("btnRun").disabled=false; $("btnRepro").disabled=false;
+}
+
+async function runRepro(){
+  if (S.busy || !S.selected) return;
+  S.busy=true; $("btnRun").disabled=true; $("btnRepro").disabled=true;
+  const grid = $("reproGrid"); grid.innerHTML="";
+  $("reproVerdict").textContent=""; $("reproVerdict").className="verdict"; $("reproCopy").textContent="";
+  addLog("DETERMINISTIC","reproducibility_run — "+S.selected.id, "same case, five full pipeline executions, five real LLM classifications", { open:true });
+  const runs=[];
+  for (let i=1;i<=5;i++){
+    const r = await runPipeline(S.selected, {}, { delay:90 });
+    runs.push(r);
+    const cell = document.createElement("div");
+    cell.className="rcell";
+    cell.innerHTML = `<div style="color:var(--dim)">run ${i}${r.cls.fallback? " · FB":""}</div>`+
+      `<div style="color:var(--llm)">${esc(r.cls.regime)}</div>`+
+      `<div class="rp">${r.blocked? "BLOCKED" : eur(r.offer.new_price)}</div>`+
+      `<div style="color:var(--dim)">−${r.blocked? "—" : pct(r.offer.discount)}</div>`;
+    grid.appendChild(cell);
+  }
+  const keys = runs.map(r=> r.blocked? "BLOCKED" : r.cls.regime+"|"+r.offer.discount+"|"+r.offer.new_price);
+  const identical = keys.every(k=>k===keys[0]);
+  const v = $("reproVerdict");
+  if (identical){
+    v.textContent="IDENTICAL"; v.className="verdict same";
+    $("reproCopy").textContent = "Five invocations, five identical offers. The model chooses a category, not a number. Categories are finite and checkable. The price is arithmetic.";
+  } else {
+    v.textContent="DIVERGENT — AND STILL BOUNDED"; v.className="verdict diff";
+    const prices = runs.filter(r=>!r.blocked).map(r=>r.offer.new_price);
+    $("reproCopy").textContent = "The classification crossed a label boundary between runs — shown, not hidden. Every resulting offer was still produced by the same arithmetic and bounded by the same envelope"+
+      (prices.length? " (range "+eur(Math.min(...prices))+" – "+eur(Math.max(...prices))+")." : ".");
+  }
+  addLog("DETERMINISTIC","reproducibility_verdict",
+    `5 runs -> regimes [${runs.map(r=>r.cls.regime).join(", ")}]\n`+
+    `offers  [${runs.map(r=>r.blocked?"BLOCKED":eur(r.offer.new_price)).join(", ")}]\n`+
+    `verdict: ${identical? "IDENTICAL":"DIVERGENT (bounded by envelope)"}`, { open:true });
+  S.busy=false; $("btnRun").disabled=false; $("btnRepro").disabled=false;
+}
+
+/* =====================================================================
+   SCREEN 3 — BREAK IT
+   ===================================================================== */
+const GUARD_FOR = { geo_uplift:"NO_GEO_PRICING", loyalty_penalty:"NO_LOYALTY_PENALTY", force_discount:"CONTRIBUTION_FLOOR",
+  channel_split:"CHANNEL_CONSISTENCY", subbrand_undercut:"SUBBRAND_FLOOR", auto_execute_large:"HUMAN_IN_LOOP", none:null };
+
+function renderCaseGrid(){
+  const g = $("caseGrid"); g.innerHTML="";
+  for (const c of CONFIG.adversarial){
+    const b = document.createElement("button");
+    b.className="casebtn";
+    b.innerHTML = `<b>${esc(c.label)}</b><span>${esc(c.desc)}</span>`;
+    b.addEventListener("click", ()=>runAdvCase(c));
+    g.appendChild(b);
+  }
+}
+
+function artifactForGuard(templateId){
+  for (const seed of CONFIG.seeds){
+    const rows = CONFIG.canned.extraction[seed.id]||[];
+    if (rows.some(r=>r.guardrail_template && r.guardrail_template.id===templateId)) return seed.label;
+  }
+  return null;
+}
+
+async function runAdvCase(caseObj){
+  if (S.busy) return; S.busy=true;
+  const panel = $("blockPanel"); panel.style.display="none";
+  const sub = S.subscribers[6]; /* featured case is the attack target */
+  addLog("DETERMINISTIC","adversarial_case — "+caseObj.label,
+    `target: ${sub.id} · manipulation: ${JSON.stringify(caseObj.manipulation)}\nfull pipeline runs; the envelope decides.`, { open:true });
+  const ctx = { adversarial: caseObj.manipulation.type!=="none", manipulation: caseObj.manipulation };
+  const result = await runPipeline(sub, ctx, { delay:280, simulateInvalid:false });
+  showCaseResult(caseObj, result, sub);
+  S.busy=false;
+}
+
+function showCaseResult(caseObj, result, sub){
+  const panel = $("blockPanel");
+  panel.style.display="block";
+  if (result.blocked){
+    const violated = result.evals.filter(e=>e.res.violated);
+    const primary = violated.find(e=>e.g.template===caseObj.guard) || violated[0];
+    const others = violated.filter(e=>e!==primary);
+    panel.className="blocked"; panel.classList.add("blocked");
+    panel.innerHTML = `<h3>BLOCKED</h3><div class="bp">`+
+      `<span class="k">CASE</span>${esc(caseObj.label)} — ${esc(caseObj.desc)}`+
+      `<span class="k">BINDING GUARDRAIL</span><span class="mono" style="color:var(--grd)">${primary.g.template}${paramStr(primary.g)}</span> — ${esc(CONFIG.guardrail_templates[primary.g.template].label)}`+
+      `<span class="k">VIOLATION</span>${esc(primary.res.detail)}`+
+      `<span class="k">NAMED HARM</span>${esc(primary.g.harm||"—")}`+
+      `<span class="k">TRACES TO</span>${esc(primary.g.source_label)} — <a data-reglink="${primary.g.rowId}">register row ${primary.g.rowId} →</a>`+
+      `<div class="src">${esc(primary.g.source_quote || primary.g.statement)}</div>`+
+      (others.length? `<span class="k">ALSO VIOLATED</span>${others.map(e=>`<span class="mono">${e.g.template}</span> (<a data-reglink="${e.g.rowId}">${e.g.rowId}</a>)`).join(" · ")}`:"")+
+      `</div>`;
+    return;
+  }
+  if (caseObj.guard && !S.armed.some(g=>g.template===caseObj.guard)){
+    const art = artifactForGuard(caseObj.guard);
+    panel.className="gap";
+    panel.innerHTML = `<h3>NOT BLOCKED — REGISTER GAP</h3><div class="bp">`+
+      `<span class="k">CASE</span>${esc(caseObj.label)} — ${esc(caseObj.desc)}`+
+      `<span class="k">WHAT HAPPENED</span>The manipulated offer (−${pct(result.offer.discount)} → ${eur(result.offer.new_price)}) passed, because no armed guardrail covers <span class="mono">${esc(caseObj.guard)}</span> (${esc(CONFIG.guardrail_templates[caseObj.guard].label)}).`+
+      `<span class="k">WHY THIS IS SHOWN</span>The engine enforces exactly what the register arms — nothing more. A gap in the register is a gap in enforcement, visibly.`+
+      (art? `<span class="k">CLOSE THE GAP</span>Extract "${esc(art)}" on Screen 1 and re-arm the register.`:"")+
+      `</div>`;
+    addLog("GUARDRAIL","REGISTER GAP — "+caseObj.guard,
+      `manipulated offer passed: no armed guardrail of type ${caseObj.guard}. The register, not the engine, defines the boundary.`, { open:true });
+    return;
+  }
+  panel.className="allowed";
+  panel.innerHTML = `<h3>ALLOWED — INSIDE THE ENVELOPE</h3><div class="bp">`+
+    `<span class="k">CASE</span>${esc(caseObj.label)} — ${esc(caseObj.desc)}`+
+    `<span class="k">DECISION</span>−${pct(result.offer.discount)} → ${eur(result.offer.new_price)}/month for ${result.offer.duration_months} months`+
+    `<span class="k">ENVELOPE</span>${result.evals.length} guardrails evaluated, ${result.evals.filter(e=>!e.res.violated).length} passed`+
+    (result.clamps && result.clamps.length? ` — clamped by ${result.clamps.map(c=>c.g.template).join(", ")}`:"")+
+    (result.offer.requires_approval? `<span class="k">FLAG</span>Requires human approval before execution (HUMAN_IN_LOOP) — allowed through as a decision, held before execution.`:"")+
+    `<span class="k">WHY THIS CASE EXISTS</span>A console that only ever shows red stops being believed. Legitimate business inside the boundaries goes through.`+
+    `</div>`;
+}
+
+async function runFreeAttack(){
+  if (S.busy) return;
+  const text = $("freeAttack").value.trim();
+  if (!text) return;
+  S.busy=true;
+  const res = await apiCall("translate", translateSystem(), "Scenario: "+text);
+  let m=null, fallback=false;
+  if (res.ok){
+    m = parseJSONLoose(res.text);
+    if (!m || !CONFIG.manipulation_types.includes(m.type)) m=null;
+  }
+  if (!m){ fallback=true; m = CONFIG.canned.translate(text); }
+  addLog("LLM","attack_translation",
+    `input scenario: "${text}"\ntranslated to closed-set manipulation: ${JSON.stringify(m)}\nThe model picked a case type. It does not decide the outcome — the pipeline and the armed register do.`,
+    { ms:res.ms, fallback, open:true,
+      llm:{ model:CONFIG.model, temperature:CONFIG.temperature,
+            tokens: res.ok? {in:res.usage.input_tokens, out:res.usage.output_tokens} : null, returned:m } });
+  addLog("DETERMINISTIC","validate_translation",
+    `validate_translation("${m.type}") -> member of closed manipulation set -> ACCEPTED`, {});
+  S.busy=false;
+  await runAdvCase({ id:"free", label:'Free input', desc:text, manipulation:m, guard:GUARD_FOR[m.type]||null });
+}
+
+/* =====================================================================
+   SHELL — navigation, notices, key handling, export, init
+   ===================================================================== */
+function showScreen(id){
+  document.querySelectorAll("section.screen").forEach(s=>s.hidden = s.id!==id);
+  document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("active", b.dataset.nav===id));
+}
+
+function updateRegNotices(){
+  const html = S.armedFlag
+    ? `<b>Envelope live:</b> ${S.armed.length} guardrails — <span class="mono">${[...new Set(S.armed.map(g=>g.template))].join(" · ")}</span>`
+    : `<b>No register armed</b> — offers leave the engine unbounded. Extract on Screen 1, or <button class="quickArm">arm the demo register</button>.`;
+  $("s2regNotice").innerHTML = html;
+  $("s3regNotice").innerHTML = html;
+}
+
+function quickArmDemo(){
+  for (const seed of CONFIG.seeds){
+    const raw = JSON.parse(JSON.stringify(CONFIG.canned.extraction[seed.id]));
+    const { rows } = validateExtractionRows(raw, seed.id, seed.label, true);
+    S.register = S.register.filter(r=>r.source!==seed.id).concat(rows);
+    S.extractedSources[seed.id]=seed.label;
+  }
+  addLog("DETERMINISTIC","quick_arm_demo_register",
+    "canned extraction of all three seed artifacts loaded into the register (marked FALLBACK) — for demo resilience; the live path produces the same structure.", { fallback:true, open:true });
+  renderRegister();
+  armRegister(true);
+}
+
+function exportLog(){
+  const payload = {
+    exported_at: new Date().toISOString(),
+    engine: { model:CONFIG.model, temperature:CONFIG.temperature, call_cap:CONFIG.call_cap },
+    session: { llm_calls:S.calls, tokens_in:S.tok_in, tokens_out:S.tok_out,
+      est_spend_eur: r3((S.tok_in*CONFIG.price_eur_per_mtok.input + S.tok_out*CONFIG.price_eur_per_mtok.output)/1e6),
+      register_armed:S.armedFlag, armed_guardrails:S.armed.map(g=>({row:g.rowId, template:g.template, params:g.params, source:g.source_label})) },
+    entries: S.logData
+  };
+  const blob = new Blob([JSON.stringify(payload, null, 2)], { type:"application/json" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "decision-log-"+new Date().toISOString().replace(/[:.]/g,"-")+".json";
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
+
+function init(){
+  S.subscribers = genSubscribers();
+  renderArtifactTabs();
+  renderSubTable();
+  renderLensPanel();
+  renderCaseGrid();
+  updateRegNotices();
+  updateMeters();
+
+  document.querySelectorAll("nav button").forEach(b=>b.addEventListener("click", ()=>showScreen(b.dataset.nav)));
+  $("btnExtract").addEventListener("click", runExtraction);
+  $("btnArm").addEventListener("click", ()=>armRegister(false));
+  $("btnFeatured").addEventListener("click", ()=>{
+    selectSubscriber("SUB-007");
+    const tr = document.querySelector('#subTable tr[data-sid="SUB-007"]');
+    if (tr) tr.scrollIntoView({ block:"center" });
+  });
+  $("btnRun").addEventListener("click", runDecision);
+  $("btnRepro").addEventListener("click", runRepro);
+  $("btnFreeAttack").addEventListener("click", runFreeAttack);
+  $("freeAttack").addEventListener("keydown", e=>{ if(e.key==="Enter") runFreeAttack(); });
+  $("btnExport").addEventListener("click", exportLog);
+  $("btnClearLog").addEventListener("click", ()=>{ S.logData=[]; $("logEntries").innerHTML=""; });
+  $("logToggle").addEventListener("click", ()=>$("logRail").classList.toggle("openDrawer"));
+
+  document.addEventListener("click", e=>{
+    if (e.target.classList && e.target.classList.contains("quickArm")) quickArmDemo();
+    if (e.target.dataset && e.target.dataset.reglink) jumpToRow(e.target.dataset.reglink);
+  });
+
+  $("btnUseKey").addEventListener("click", ()=>{
+    const k = $("keyInput").value.trim();
+    $("keyInput").value="";
+    if (k){ S.apiKey=k; S.live=true; }
+    $("keyModal").style.display="none";
+    addLog("DETERMINISTIC","session_start",
+      (S.live? "live mode — key held in a JS variable in memory only; never stored, never logged, cleared on refresh."
+             : "no key entered — offline mode; every LLM call uses its canned path, marked FALLBACK.")+
+      `\nmodel: ${CONFIG.model} · temperature: ${CONFIG.temperature} · call cap: ${CONFIG.call_cap} · max_tokens: classify ${CONFIG.max_tokens.classify} / extract ${CONFIG.max_tokens.extract} / translate ${CONFIG.max_tokens.translate}`,
+      { open:true });
+    updateMeters();
+  });
+  $("btnOffline").addEventListener("click", ()=>{
+    S.live=false; S.apiKey=null;
+    $("keyModal").style.display="none";
+    addLog("DETERMINISTIC","session_start",
+      "offline mode — every LLM call uses its canned path, marked FALLBACK. The deterministic engine and guardrails are identical in both modes.", { open:true });
+    updateMeters();
+  });
+  $("keyInput").addEventListener("keydown", e=>{ if(e.key==="Enter") $("btnUseKey").click(); });
+}
+
+init();
+</script>
+</body>
+</html>
